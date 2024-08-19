@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\LoginRequest;
 use App\Http\Controllers\Login\Login;
 use App\Http\Controllers\Login\Logout;
 use App\Http\Controllers\Tools\MessageController;
@@ -18,7 +19,7 @@ class LoginController extends Controller
         $this->logoutService = $logoutService;
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
         $email = $request->input('email');
         $password = $request->input('password');
