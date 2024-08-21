@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\LoginRequest;
 use App\Http\Controllers\Login\Login;
 use App\Http\Controllers\Login\Logout;
-use App\Http\Controllers\Tools\MessageController;
+use App\Http\Controllers\Tools\Message;
 
 class LoginController extends Controller
 {
@@ -36,7 +36,7 @@ class LoginController extends Controller
 
     public function messageNeedLogin()
     {
-        $message = new MessageController();
+        $message = new Message();
         $message->setSuccess(false);
         $message->setMessage('Es necesario iniciar sesión.');
         $message->setCode(401);

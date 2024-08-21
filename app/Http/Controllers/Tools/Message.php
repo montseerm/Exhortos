@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Tools;
 
-use App\Http\Controllers\Controller;
 use App\Interfaces\IMessage;
 
-class MessageController extends Controller implements IMessage
+class Message implements IMessage
 {
     private bool $success;
     private string $message;

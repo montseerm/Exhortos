@@ -5,10 +5,16 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use App\Http\Controllers\Tools\MessageController;
+use App\Interfaces\IMessage;
 
 class LoginRequest extends FormRequest
 {
+    private IMessage $iMessage;
+
+    public function __construct(IMessage $iMessage)
+    {
+        $this->iMessage = $iMessage;
+    }
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -41,12 +47,11 @@ class LoginRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $message = new MessageController();
-        $message->setSuccess(false);
-        $message->setMessage('Los datos proporcionados no son válidos.');
-        $message->setCode(400);
-        $message->setErrors($validator->errors()->all());
+        $this->iMessage->setSuccess(false);
+        $this->iMessage->setMessage('Revise los campos del formulario');
+        $this->iMessage->setCode(400);
+        $this->iMessage->setErrors($validator->errors()->all());
 
-        throw new HttpResponseException($message->response());
+        throw new HttpResponseException($this->iMessage->response());
     }
 }
