@@ -25,7 +25,8 @@ class ExhortoController extends Controller
         $this->IMessage->setMessage('Exhorto recibido.');
         $this->IMessage->setCode(200);
         $this->IMessage->setData([
-            'id' => $idGenerado
+            'exhortoOrigenId' => $idGenerado,
+            'fechaHora' => now()->format('Y-m-d H:i:s')
         ]);
 
         return $this->IMessage->response();
