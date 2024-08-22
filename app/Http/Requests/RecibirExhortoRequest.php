@@ -62,7 +62,7 @@ class RecibirExhortoRequest extends FormRequest
             'archivos.*.nombreArchivo' => 'required|string',
             'archivos.*.hashSha1' => 'required|string|size:40',
             'archivos.*.hashSha256' => 'required|string|size:64',
-            'archivos.*.tipoDocumento' => 'required|integer',
+            'archivos.*.tipoDocumento' => 'required|integer|in:1,2,3',
         ];
     }
 
