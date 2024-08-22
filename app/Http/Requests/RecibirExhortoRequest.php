@@ -2,10 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Interfaces\IMessage;
+use App\Rules\EntidadProcedenciaIdRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use App\Interfaces\IMessage;
 
 class RecibirExhortoRequest extends FormRequest
 {
@@ -33,30 +34,30 @@ class RecibirExhortoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'exhortoOrigenId' => 'required|uuid',
-            'municipioDestinoId' => 'required|integer',
-            'materiaClave' => 'required|string',
-            'estadoOrigenId' => 'required|integer',
-            'municipioOrigenId' => 'required|integer',
+            'exhortoOrigenId' => 'required|string|max:200',
+            'municipioDestinoId' => 'required|integer|min:0|max:9999',
+            'materiaClave' => 'required|string|max:40',
+            'estadoOrigenId' => ['required', 'string', new EntidadProcedenciaIdRule],
+            'municipioOrigenId' => 'required|integer|min:0|max:9999',
             'juzgadoOrigenId' => 'nullable|string',
-            'juzgadoOrigenNombre' => 'required|string',
-            'numeroExpedienteOrigen' => 'required|string',
-            'numeroOficioOrigen' => 'nullable|string',
-            'tipoJuicioAsuntoDelitos' => 'required|string',
-            'juezExhortante' => 'nullable|string',
+            'juzgadoOrigenNombre' => 'required|string|max:200',
+            'numeroExpedienteOrigen' => 'required|string|max:20',
+            'numeroOficioOrigen' => 'nullable|string|max:200',
+            'tipoJuicioAsuntoDelitos' => 'required|string|max:200',
+            'juezExhortante' => 'nullable|string|max:200',
             'partes' => 'nullable|array',
-            'partes.*.nombre' => 'required|string',
-            'partes.*.apellidoPaterno' => 'nullable|string',
-            'partes.*.apellidoMaterno' => 'nullable|string',
+            'partes.*.nombre' => 'required|string|max:240',
+            'partes.*.apellidoPaterno' => 'nullable|string|max:200',
+            'partes.*.apellidoMaterno' => 'nullable|string|max:200',
             'partes.*.genero' => 'nullable|string',
             'partes.*.esPersonaMoral' => 'required|boolean',
-            'partes.*.tipoParte' => 'required|integer',
+            'partes.*.tipoParte' => 'required|integer|in:1,2',
             'partes.*.tipoParteNombre' => 'nullable|string',
-            'fojas' => 'required|integer',
-            'diasResponder' => 'required|integer',
+            'fojas' => 'required|integer|min:0|max:99999',
+            'diasResponder' => 'required|integer|min:0|max:99999',
             'tipoDiligenciacionNombre' => 'nullable|string',
-            'fechaOrigen' => 'nullable|date',
-            'observaciones' => 'nullable|string',
+            'fechaOrigen' => 'nullable|date_format:Y-m-d H:i:s',
+            'observaciones' => 'nullable|string|max:500',
             'archivos' => 'required|array',
             'archivos.*.nombreArchivo' => 'required|string',
             'archivos.*.hashSha1' => 'required|string|size:40',
