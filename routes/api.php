@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ExhortoController;
+
+
+
 
 Route::controller(LoginController::class)->group(function () {
     Route::get('message', 'messageNeedLogin')->name('login.message');
@@ -13,3 +18,4 @@ Route::controller(LoginController::class)->group(function () {
 Route::controller(ExhortoController::class)->group(function () {
     Route::post('save', 'save')->middleware('auth:sanctum')->name('exhorto.save');
 });
+
