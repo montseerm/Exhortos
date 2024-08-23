@@ -4,11 +4,13 @@ namespace App\Providers;
 
 use App\Interfaces\IMessage;
 use App\Interfaces\IExhorto;
+use App\Interfaces\IArchivo;
 
 use Illuminate\Support\ServiceProvider;
 
-use App\Http\Controllers\Exhorto\Exhorto;
 use App\Http\Controllers\Tools\Message;
+use App\Http\Controllers\Archivo\Archivo;
+use App\Http\Controllers\Exhorto\Exhorto;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(IMessage::class, Message::class);
         $this->app->bind(IExhorto::class, Exhorto::class);
+        $this->app->bind(IArchivo::class, Archivo::class);
     }
 
     /**

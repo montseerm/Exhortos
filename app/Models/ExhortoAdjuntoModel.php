@@ -12,35 +12,58 @@ class ExhortoAdjuntoModel extends Model
     protected $connection = 'oracle';
     protected $table = 'OPC.EXHORTO_ADJUNTO';
 
-    public static function registrarActualizarArchivo($archivo, $exhortoId)
+    public function typeDocument()
     {
-        $storeProcedureName = 'OPC.SP_INSERT_ARCHIVO';
-
-        $params = [
-            ':P_EXHORTO_NAC_ID' => $exhortoId,
-            ':P_NOMBRE_ARCHIVO' => $archivo['nombreArchivo'],
-            ':P_TIPO'           => $archivo['tipoDocumento'],
+        return [
+            'OFI' => 1, // Oficio
+            'ACU' => 2, // Acuerdo
+            'ANE' => 3, // Anexo
         ];
+    }
 
-        //Si existe file, se envía el archivo
-        if (isset($archivo['file'])) {
-            $params[':P_ARCHIVO'] = $archivo['file'];
-        }
+    public function typeDocumentToId($typeDocument)
+    {
+        return $this->typeDocument()[$typeDocument] ?? null;
+    }
 
+    public static function executeStoredProcedure($procedureName, array $params, $hasFile = false, $fileBase64 = null)
+    {
         $pdo = DB::connection('oracle')->getPdo();
-        $sql = self::createSqlQuery($storeProcedureName, array_keys($params));
+        $placeholders = implode(', ', array_keys($params)) . ($hasFile ? ', :P_ARCHIVO' : '');
+        $sql = "BEGIN $procedureName($placeholders); END;";
         $stmt = $pdo->prepare($sql);
 
         foreach ($params as $param => $value) {
             $stmt->bindValue($param, $value);
         }
 
+        if ($hasFile && $fileBase64 !== null) {
+            $stmt->bindParam(':P_ARCHIVO', $fileBase64, \PDO::PARAM_LOB);
+        }
+
         $stmt->execute();
     }
 
-    private static function createSqlQuery($storeProcedureName, $paramKeys)
+    public static function registrarArchivo($archivo, $exhortoId)
     {
-        $placeholders = implode(', ', $paramKeys);
-        return "BEGIN $storeProcedureName($placeholders); END;";
+        $params = [
+            ':P_EXHORTO_NAC_ID' => $exhortoId,
+            ':P_NOMBRE_ARCHIVO' => $archivo['nombreArchivo'],
+            ':P_TIPO'           => $archivo['tipoDocumento'],
+        ];
+
+        self::executeStoredProcedure('OPC.SP_INSERT_ARCHIVO', $params);
+    }
+
+    public static function actualizarArchivo($previousFile, $exhortoId)
+    {
+        $params = [
+            ':P_EXHORTO_NAC_ID' => $exhortoId,
+            ':P_NOMBRE_ARCHIVO' => $previousFile->nombre_archivo,
+            ':P_TIPO'           => $previousFile->tipo,
+        ];
+
+        $fileBase64 = base64_encode($previousFile->archivo);
+        self::executeStoredProcedure('OPC.SP_INSERT_ARCHIVO', $params, true, $fileBase64);
     }
 }

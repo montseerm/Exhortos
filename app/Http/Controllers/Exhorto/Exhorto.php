@@ -27,7 +27,7 @@ class Exhorto implements IExhorto
             //Registrar Archivos
             $archivos = $request->input('archivos');
             foreach ($archivos as $archivo) {
-                ExhortoAdjuntoModel::registrarActualizarArchivo($archivo, $exhortoId);
+                ExhortoAdjuntoModel::registrarArchivo($archivo, $exhortoId);
             }
 
             DB::connection('oracle')->commit();
