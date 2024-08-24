@@ -17,11 +17,12 @@ class ArchivoController extends Controller
         $this->IMessage = $IMessage;
     }
 
-    private function message($success, $message, $code, $data = [])
+    private function message($success, $message, $code, $errors = [], $data = [])
     {
         $this->IMessage->setSuccess($success);
         $this->IMessage->setMessage($message);
         $this->IMessage->setCode($code);
+        $this->IMessage->setErrors($errors);
         $this->IMessage->setData($data);
 
         return $this->IMessage->response();
@@ -29,23 +30,24 @@ class ArchivoController extends Controller
 
     public function save(RecibirArchivoRequest $request)
     {
-        //Recibe el archivo y el id del exhorto nacional
+        // Recibe el archivo y el id del exhorto nacional
         $file = $request->file('archivo');
         $idExhortoNacional = $request->input('exhortoOrigenId');
 
-        //Guarda el archivo
-        $successSave = $this->IArchivo->save($file, $idExhortoNacional);
+        // Guarda el archivo y obtiene el resultado
+        $result = $this->IArchivo->save($file, $idExhortoNacional);
 
-        if (!$successSave) {
-            return $this->message(false, 'No se pudo guardar el archivo', 500);
+        // Retornar respuesta
+        if (!$result['success']) {
+            return $this->message(false, "No se puedo agregar el archivo al exhorto", 500, [$result['message']]);
+        } else {
+            return $this->message(true, "Archivo agregado al exhorto", 200, [], [
+                'archivo' => [
+                    'nombreArchivo' => $this->IArchivo->getFileName(),
+                    'tamaño' => $this->IArchivo->getFileSize()
+                ],
+                'acuse' => ''
+            ]);
         }
-
-        return $this->message(true, 'Archivo guardado', 200, [
-            'archivo' => [
-                'nombreArchivo' => $this->IArchivo->getFileName(),
-                'tamaño' => $this->IArchivo->getFileSize()
-            ],
-            'acuse' => ''
-        ]);
     }
 }

@@ -3,21 +3,14 @@
 namespace App\Http\Controllers\Archivo;
 
 use App\Interfaces\IArchivo;
-use Illuminate\Support\Facades\DB;
 use App\Models\ExhortoAdjuntoModel;
+use App\Http\Controllers\Archivo\SaveDatabase;
 
 class Archivo implements IArchivo
 {
     private $fileName;
     private $fileSize;
     private $fileBinary;
-
-    public function __construct($fileName = null, $fileSize = null, $fileBinary = null)
-    {
-        $this->fileName = $fileName;
-        $this->fileSize = $fileSize;
-        $this->fileBinary = $fileBinary;
-    }
 
     public function setFileName($fileName)
     {
@@ -49,7 +42,7 @@ class Archivo implements IArchivo
         return $this->fileBinary;
     }
 
-    public static function sizeToUnit($size, $precision = 3)
+    public function sizeToUnit($size, $precision = 3)
     {
         $units = ['B', 'KB', 'MB', 'GB'];
         $unitIndex = 0;
@@ -62,39 +55,41 @@ class Archivo implements IArchivo
         return round($size, $precision) . " {$units[$unitIndex]}";
     }
 
-    public function save($file, $idExhortoNacional)
+    public function save($file, $idExhortoNacional = null)
     {
-        $fileName = $file->getClientOriginalName();
-        $fileSize = $this->sizeToUnit($file->getSize());
-        $fileBinary = $file->get();
+        // Establece la información del archivo
+        $this->setFileName($file->getClientOriginalName());
+        $this->setFileSize($this->sizeToUnit($file->getSize()));
+        $this->setFileBinary($file->get());
 
-        DB::connection('oracle')->beginTransaction();
+        // Verifica el archivo previo y guarda si existe
+        $previousFile = ExhortoAdjuntoModel::where('NOMBRE_ARCHIVO', $this->getFileName())
+            ->where('EXHORTO_NAC_ID', $idExhortoNacional)
+            ->first();
 
-        try {
-            $previousFile = ExhortoAdjuntoModel::where('NOMBRE_ARCHIVO', $fileName)
-                ->where('EXHORTO_NAC_ID', $idExhortoNacional)
-                ->first();
-
-            if ($previousFile) {
-                $previousFile->archivo = $fileBinary;
-                $previousFile->tipo = $previousFile->TypeDocumentToId($previousFile->tipo);
-
-                ExhortoAdjuntoModel::actualizarArchivo($previousFile, $idExhortoNacional);
-
-                $this->setFileName($fileName);
-                $this->setFileSize($fileSize);
-                $this->setFileBinary($fileBinary);
-
-                DB::connection('oracle')->commit();
-
-                return true;
-            } else {
-                DB::connection('oracle')->rollBack();
-                return false;
-            }
-        } catch (\Exception $e) {
-            DB::connection('oracle')->rollBack();
-            throw new \Exception("Error al guardar el archivo " . $e->getMessage());
+        if (!$previousFile) {
+            return [
+                'success' => false,
+                'message' => 'No existe archivo previo con el mismo nombre y exhorto nacional'
+            ];
         }
+
+        // Actualiza el archivo y guarda en la base de datos
+        $previousFile->archivo = $this->getFileBinary();
+        $previousFile->tipo = $previousFile->TypeDocumentToId($previousFile->tipo);
+
+        $saveFile = new SaveDatabase($previousFile, $idExhortoNacional);
+
+        if (!$saveFile->save()) {
+            return [
+                'success' => false,
+                'message' => 'Ocurrió un error al intentar guardar el archivo en la base de datos'
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Archivo guardado'
+        ];
     }
 }

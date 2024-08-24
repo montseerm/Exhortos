@@ -9,8 +9,8 @@ use App\Interfaces\IArchivo;
 use Illuminate\Support\ServiceProvider;
 
 use App\Http\Controllers\Tools\Message;
-use App\Http\Controllers\Archivo\Archivo;
 use App\Http\Controllers\Exhorto\Exhorto;
+use App\Http\Controllers\Archivo\Archivo;
 
 class AppServiceProvider extends ServiceProvider
 {
