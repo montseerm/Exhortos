@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ExhortoController;
 use App\Http\Controllers\ArchivoController;
+
+
+
 
 Route::controller(LoginController::class)->group(function () {
     Route::get('message', 'messageNeedLogin')->name('login.message');
@@ -18,3 +23,4 @@ Route::controller(ExhortoController::class)->group(function () {
 Route::controller(ArchivoController::class)->group(function () {
     Route::post('archivo/save', 'save')->middleware('auth:sanctum')->name('archivo.save');
 });
+
