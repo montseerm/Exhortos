@@ -6,6 +6,7 @@ use App\Models\PersonaModel;
 use App\Models\Pivot\ActorModel;
 use App\Models\Pivot\DemandadoModel;
 use App\Models\ExhortoAdjuntoModel;
+use App\Models\ExpedienteModel;
 
 trait HasExhortoRelationships
 {
@@ -44,5 +45,10 @@ trait HasExhortoRelationships
     public function exhortosAdjuntos()
     {
         return $this->hasMany(ExhortoAdjuntoModel::class, 'EXHORTO_NAC_ID', 'id');
+    }
+
+    public function expediente()
+    {
+        return $this->belongsTo(ExpedienteModel::class, 'expediente_df', 'id');
     }
 }
