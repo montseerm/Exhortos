@@ -5,6 +5,7 @@ namespace App\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use App\Models\EntidadFederativaModel;
+use App\Http\Controllers\Tools\NumberFormatter;
 
 class EntidadProcedenciaIdRule implements ValidationRule
 {
@@ -15,6 +16,7 @@ class EntidadProcedenciaIdRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        $value = NumberFormatter::numberToText($value);
         $exist = EntidadFederativaModel::where('ID', $value)->first();
 
         if (!$exist) {

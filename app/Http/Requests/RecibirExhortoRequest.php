@@ -3,7 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
+
 use App\Rules\EntidadProcedenciaIdRule;
+use App\Rules\MateriaClaveRule;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -36,8 +39,8 @@ class RecibirExhortoRequest extends FormRequest
         return [
             'exhortoOrigenId' => 'required|string|max:200',
             'municipioDestinoId' => 'required|integer|min:0|max:9999',
-            'materiaClave' => 'required|string|max:40',
-            'estadoOrigenId' => ['required', 'string', new EntidadProcedenciaIdRule],
+            'materiaClave' => ['required', 'string', new MateriaClaveRule],
+            'estadoOrigenId' => ['required', 'integer', new EntidadProcedenciaIdRule],
             'municipioOrigenId' => 'required|integer|min:0|max:9999',
             'juzgadoOrigenId' => 'nullable|string',
             'juzgadoOrigenNombre' => 'required|string|max:200',

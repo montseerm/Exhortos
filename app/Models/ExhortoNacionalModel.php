@@ -5,6 +5,7 @@ namespace App\Models;
 use PDO;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
+use App\Http\Controllers\Tools\NumberFormatter;
 
 class ExhortoNacionalModel extends Model
 {
@@ -15,6 +16,7 @@ class ExhortoNacionalModel extends Model
 
     public static function registrarExhorto($request, $SYS_USER = 'SYS_USER', $SYS_UBIC = '-')
     {
+        $estadoOrigenId = NumberFormatter::numberToText($request->input('estadoOrigenId'));
         $storeProcedureName = 'OPC.SP_Registrar_Exhorto_Nacional';
 
         $params = [
@@ -26,7 +28,7 @@ class ExhortoNacionalModel extends Model
             ':p_OFICIO'                 => $request->input('numeroOficioOrigen'),
             ':p_JUZGADO_PROCEDENCIA'    => "{$request->input('juzgadoOrigenId')} - {$request->input('juzgadoOrigenNombre')}",
             ':p_EXPEDIENTE_PROCEDENCIA' => $request->input('numeroExpedienteOrigen'),
-            ':p_ENTIDAD_PROCEDENCIA'    => $request->input('estadoOrigenId'),
+            ':p_ENTIDAD_PROCEDENCIA'    => $estadoOrigenId,
             ':p_MUNICIPIO_PROCEDENCIA'  => $request->input('municipioOrigenId'),
             ':p_MATERIA_PROCEDENCIA'    => $request->input('materiaClave'),
             ':p_JUICIO_PROCEDENCIA'     => $request->input('tipoJuicioAsuntoDelitos'),

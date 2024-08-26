@@ -1,14 +1,10 @@
 <?php
 
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ExhortoController;
 use App\Http\Controllers\ArchivoController;
-
-
-
+use App\Http\Controllers\MateriaController;
 
 Route::controller(LoginController::class)->group(function () {
     Route::get('message', 'messageNeedLogin')->name('login.message');
@@ -17,10 +13,13 @@ Route::controller(LoginController::class)->group(function () {
 });
 
 Route::controller(ExhortoController::class)->group(function () {
-    Route::post('exhorto/save', 'save')->middleware('auth:sanctum')->name('exhorto.save');
+    Route::post('exhorto', 'save')->middleware('auth:sanctum')->name('exhorto.save');
 });
 
 Route::controller(ArchivoController::class)->group(function () {
-    Route::post('archivo/save', 'save')->middleware('auth:sanctum')->name('archivo.save');
+    Route::post('archivo', 'save')->middleware('auth:sanctum')->name('archivo.save');
 });
 
+Route::controller(MateriaController::class)->group(function () {
+    Route::get('materia', 'index')->middleware('auth:sanctum')->name('materia.index');
+});
