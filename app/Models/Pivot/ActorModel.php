@@ -2,8 +2,9 @@
 
 namespace App\Models\Pivot;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\PersonaModel;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ActorModel extends Model
 {
@@ -15,12 +16,10 @@ class ActorModel extends Model
 
     public $incrementing = false;
 
-    protected $primaryKey = ['EXHORTO_NACIONAL_ID', 'PERSONA_ID'];
+    protected $primaryKey = 'PERSONA_ID';
 
-    protected $keyType = 'int';
-
-    public function getKeyName()
+    public function persona()
     {
-        return $this->primaryKey;
+        return $this->belongsTo(PersonaModel::class, 'PERSONA_ID', 'ID');
     }
 }

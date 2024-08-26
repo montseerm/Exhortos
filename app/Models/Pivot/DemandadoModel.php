@@ -15,13 +15,6 @@ class DemandadoModel extends Model
 
     public $incrementing = false;
 
-    protected $primaryKey = ['EXHORTO_NACIONAL_ID', 'PERSONA_ID'];
-
-    protected $keyType = 'int';
-
-    public function getKeyName()
-    {
-        return $this->primaryKey;
-    }
+    protected $primaryKey = 'PERSONA_ID';
 }
 

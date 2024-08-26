@@ -3,12 +3,17 @@
 namespace App\Models;
 
 use PDO;
+use App\Models\Pivot\ActorModel;
 use Illuminate\Support\Facades\DB;
+use App\Models\Pivot\DemandadoModel;
+use App\Traits\HasExhortoRelationships;
 use Illuminate\Database\Eloquent\Model;
 use App\Http\Controllers\Tools\NumberFormatter;
 
 class ExhortoNacionalModel extends Model
 {
+    use HasExhortoRelationships;
+
     public $timestamps = false;
     protected $primaryKey = 'ID';
     protected $connection = 'oracle';
