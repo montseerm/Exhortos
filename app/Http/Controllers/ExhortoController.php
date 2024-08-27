@@ -57,7 +57,7 @@ class ExhortoController extends Controller
 
         return $this->message(true, 'Exhorto recibido.', 200, [
             'exhortoOrigenId' => $idGenerado,
-            'fechaHora' => now()->format('Y-m-d H:i:s')
+            'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
         ]);
     }
 }

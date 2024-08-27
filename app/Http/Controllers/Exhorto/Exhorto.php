@@ -149,7 +149,11 @@ class Exhorto implements IExhorto
 
             return [
                 'success' => true,
-                'data' => ["Se actulizo :D"],
+                'data' => [
+                    'exhortoId' => $request->input('exhortoId'),
+                    'actualizacionOrigenId' => $request->input('actualizacionOrigenId'),
+                    'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
+                ],
             ];
         } catch (\Exception $e) {
             DB::connection('oracle')->rollBack();
