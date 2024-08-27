@@ -7,6 +7,8 @@ use App\Models\Pivot\ActorModel;
 use App\Models\Pivot\DemandadoModel;
 use App\Models\ExhortoAdjuntoModel;
 use App\Models\ExpedienteModel;
+use App\Models\EntidadFederativaModel;
+use App\Models\MateriasViewModel;
 
 trait HasExhortoRelationships
 {
@@ -50,5 +52,20 @@ trait HasExhortoRelationships
     public function expediente()
     {
         return $this->belongsTo(ExpedienteModel::class, 'expediente_df', 'id');
+    }
+
+    public function entidadFederativaDestino()
+    {
+        return $this->belongsTo(EntidadFederativaModel::class, 'entidad_destino', 'id');
+    }
+
+    public function entidadFederativaOrigen()
+    {
+        return $this->belongsTo(EntidadFederativaModel::class, 'entidad_procedencia', 'id');
+    }
+
+    public function materia()
+    {
+        return $this->belongsTo(MateriasViewModel::class, 'materia_procedencia', 'clave');
     }
 }

@@ -8,10 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class MateriasViewModel extends Model
 {
        public $timestamps = false;
-
        protected $connection = 'oracle';
-
-       protected $primaryKey = 'MATERIAID';
-
+       protected $primaryKey = 'clave';
        protected $table = 'OPC.MATERIAS_OPC_VIEW';
 }

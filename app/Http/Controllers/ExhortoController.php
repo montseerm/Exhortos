@@ -17,14 +17,26 @@ class ExhortoController extends Controller
         $this->IMessage = $IMessage;
     }
 
-    private function message($success, $message, $code, $data = [])
+    private function message($success, $message, $code, $errors = [], $data = [])
     {
         $this->IMessage->setSuccess($success);
         $this->IMessage->setMessage($message);
         $this->IMessage->setCode($code);
         $this->IMessage->setData($data);
+        $this->IMessage->setErrors($errors);
 
         return $this->IMessage->response();
+    }
+
+    public function show($id = null)
+    {
+        $exhorto = $this->IExhorto->show($id);
+
+        if (!$exhorto['success']) {
+            return $this->message(false, "{$exhorto['message']}", 404);
+        }
+
+        return $this->message(true, 'Exhorto encontrado.', 200, [], $exhorto['data']);
     }
 
     public function save(RecibirExhortoRequest $request)

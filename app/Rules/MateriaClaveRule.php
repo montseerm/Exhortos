@@ -15,7 +15,7 @@ class MateriaClaveRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $exist = MateriasViewModel::where('materiaid', $value)->first();
+        $exist = MateriasViewModel::where('clave', $value)->first();
 
         if (!$exist) {
             $fail('La :attribute debe ser una materia válida');

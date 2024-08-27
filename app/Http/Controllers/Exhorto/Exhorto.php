@@ -7,9 +7,111 @@ use Illuminate\Support\Facades\DB;
 use App\Models\PersonaModel;
 use App\Models\ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
+use App\Http\Controllers\Tools\NumberFormatter;
+use App\Http\Controllers\Tools\JuzgadoParse;
 
 class Exhorto implements IExhorto
 {
+
+    public function preparePartes($actoras, $demandadas)
+    {
+        $partes = [];
+
+        foreach ($actoras as $actora) {
+            $partes[] = [
+                'nombre' => $actora['nombre'],
+                'apellidoPaterno' => $actora['primer_apellido'],
+                'apellidoMaterno' => $actora['segundo_apellido'],
+                'genero' => null,
+                'esPersonaMoral' => $actora['tipo_persona'] == 'F' ? false : true,
+                'tipoParte' => 1,
+                'tipoParteNombre' => 'Actor',
+            ];
+        }
+
+        foreach ($demandadas as $demandada) {
+            $partes[] = [
+                'nombre' => $demandada['nombre'],
+                'apellidoPaterno' => $demandada['primer_apellido'],
+                'apellidoMaterno' => $demandada['segundo_apellido'],
+                'genero' => null,
+                'esPersonaMoral' => $demandada['tipo_persona'] == 'F' ? false : true,
+                'tipoParte' => 2,
+                'tipoParteNombre' => 'Demandado',
+            ];
+        }
+
+        return $partes;
+    }
+
+    public function prepareArchivos($exhortosAdjuntos)
+    {
+        $archivos = [];
+
+        foreach ($exhortosAdjuntos as $archivo) {
+            $archivo->tipo = $archivo->TypeDocumentToId($archivo->tipo);
+            $archivos[] = [
+                'nombreArchivo' => $archivo->nombre_archivo,
+                'tipoDocumento' => $archivo->tipo,
+            ];
+        }
+
+        return $archivos;
+    }
+
+    public function show(int $id = null): array
+    {
+        $exhorto = ExhortoModel::find($id);
+        // dd($exhorto->expediente);
+
+        if (!$exhorto) {
+            return [
+                'success' => false,
+                'message' => 'No existe el exhorto solicitado.',
+            ];
+        }
+
+        $estadoOrigenId = NumberFormatter::textToNumber($exhorto->entidad_procedencia);
+        $juzgadoOrigenId = JuzgadoParse::parse($exhorto->juzgado_procedencia)['id'];
+        $juzgadoOrigenNombre = JuzgadoParse::parse($exhorto->juzgado_procedencia)['nombre'];
+        $partes = $this->preparePartes($exhorto->personasActoras, $exhorto->personasDemandadas);
+        $archivos = $this->prepareArchivos($exhorto->exhortosAdjuntos);
+
+        return [
+            'success' => true,
+            'data' => [
+                'exhortoOrigenId' => $exhorto->exhorto_origen_id,
+                'folioSeguimiento' => $exhorto->id,
+                'estadoDestinoId' => $exhorto->entidad_destino,
+                'estadoDestinoNombre' => $exhorto->entidadFederativaDestino->descripcion,
+                'municipioDestinoId' => $exhorto->municipio_destino,
+                'municipioDestinoNombre' => "",
+                'materiaClave' => $exhorto->materia_procedencia,
+                'materiaNombre' => $exhorto?->materia?->nombre,
+                'estadoOrigenId' => $estadoOrigenId,
+                'estadoOrigenNombre' => $exhorto->entidadFederativaOrigen->descripcion,
+                'municipioOrigenId' => $exhorto->municipio_procedencia,
+                'municipioOrigenNombre' => "",
+                'juzgadoOrigenId' => $juzgadoOrigenId,
+                'juzgadoOrigenNombre' => $juzgadoOrigenNombre,
+                'numeroExpedienteOrigen' => $exhorto->expediente_procedencia,
+                'numeroOficioOrigen' => $exhorto->oficio,
+                'tipoJuicioAsuntoDelitos' => $exhorto->juicio_procedencia,
+                'juezExhortante' => $exhorto->juez_exhortante,
+                'partes' => $partes,
+                'fojas' => $exhorto->fojas,
+                'diasResponder' => $exhorto->dias_responder,
+                'fechaOrigen' => $exhorto->fecha_origen,
+                'observaciones' => $exhorto->observaciones,
+                'archivos' => $archivos,
+                'fechaHoraRecepcion' => $exhorto->sys_ins_time,
+                'areaTurnadoId' => $exhorto->expediente?->juicio_id,
+                'areaTurnadoNombre' => $exhorto->expediente?->juzgado->descripcion,
+                'numeroExhorto' => "{$exhorto->expediente?->num_expediente}/{$exhorto->expediente?->anyo_expediente}",
+            ],
+        ];
+    }
+
     public function showAcuse(int $id): array
     {
         $exhorto = ExhortoModel::find($id);
@@ -35,8 +137,10 @@ class Exhorto implements IExhorto
 
             //Registrar Personas
             $personas = $request->input('partes');
-            foreach ($personas as $persona) {
-                PersonaModel::registrarPersona($persona, $exhortoId);
+            if ($personas) {
+                foreach ($personas as $persona) {
+                    PersonaModel::registrarPersona($persona, $exhortoId);
+                }
             }
 
             //Registrar Archivos

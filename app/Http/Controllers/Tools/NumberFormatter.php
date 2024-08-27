@@ -14,4 +14,15 @@ class NumberFormatter
     {
         return sprintf('%02d', $number);
     }
+
+    /**
+     * Convierte un texto en su representación numérica.
+     *
+     * @param string $text The text representation of the number.
+     * @return int The converted integer value.
+     */
+    public static function textToNumber(string $text): int
+    {
+        return (int) $text;
+    }
 }

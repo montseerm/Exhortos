@@ -7,6 +7,7 @@ use App\Interfaces\IMessage;
 use App\Rules\EntidadProcedenciaIdRule;
 use App\Rules\MateriaClaveRule;
 
+use Illuminate\Http\Request;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -23,7 +24,7 @@ class RecibirExhortoRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(Request $request): bool
     {
         // TODO: Change this to Spatie Permission
         return true;
@@ -63,8 +64,8 @@ class RecibirExhortoRequest extends FormRequest
             'observaciones' => 'nullable|string|max:500',
             'archivos' => 'required|array',
             'archivos.*.nombreArchivo' => 'required|string',
-            'archivos.*.hashSha1' => 'required|string|size:40',
-            'archivos.*.hashSha256' => 'required|string|size:64',
+            'archivos.*.hashSha1' => 'string|size:40',
+            'archivos.*.hashSha256' => 'string|size:64',
             'archivos.*.tipoDocumento' => 'required|integer|in:1,2,3',
         ];
     }
