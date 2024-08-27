@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Interfaces\IMessage;
 use App\Interfaces\IExhorto;
 use App\Http\Requests\RecibirExhortoRequest;
+use App\Http\Requests\ActualizarExhortoRequest;
 
 class ExhortoController extends Controller
 {
@@ -37,6 +38,17 @@ class ExhortoController extends Controller
         }
 
         return $this->message(true, 'Exhorto encontrado.', 200, [], $exhorto['data']);
+    }
+
+    public function update(ActualizarExhortoRequest $request)
+    {
+        $exhorto = $this->IExhorto->update($request);
+
+        if (!$exhorto['success']) {
+            return $this->message(false, "{$exhorto['message']}", 404);
+        }
+
+        return $this->message(true, 'Exhorto actualizado.', 200, [], $exhorto['data']);
     }
 
     public function save(RecibirExhortoRequest $request)

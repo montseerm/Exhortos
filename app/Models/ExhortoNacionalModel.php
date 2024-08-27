@@ -49,7 +49,7 @@ class ExhortoNacionalModel extends Model
         ];
 
         $pdo = DB::connection('oracle')->getPdo();
-        $sql = self::createSqlQuery($storeProcedureName, array_keys($params));
+        $sql = self::createSqlQueryRegistrar($storeProcedureName, array_keys($params));
         $stmt = $pdo->prepare($sql);
 
         foreach ($params as $param => $value) {
@@ -64,9 +64,37 @@ class ExhortoNacionalModel extends Model
         return $o_ID;
     }
 
-    private static function createSqlQuery($storeProcedureName, $paramKeys)
+    public static function actualizarExhorto($request)
+    {
+        $storeProcedureName = 'OPC.SP_ACTUALIZA_EXHORTO_NAC';
+
+        $params = [
+            ':P_EXHORTO_ID'         => $request->input('exhortoId'),
+            ':P_EXHORTO_NAC_ID'     => $request->input('actualizacionOrigenId'),
+            ':P_TIPO_ACTUALIZACION' => $request->input('tipoActualizacion'),
+            ':P_DESCRIPCION'        => $request->input('descripcion'),
+        ];
+
+        $pdo = DB::connection('oracle')->getPdo();
+        $sql = self::createSqlQueryActualizar($storeProcedureName, array_keys($params));
+        $stmt = $pdo->prepare($sql);
+
+        foreach ($params as $param => $value) {
+            $stmt->bindValue($param, $value);
+        }
+
+        $stmt->execute();
+    }
+
+    private static function createSqlQueryRegistrar($storeProcedureName, $paramKeys)
     {
         $placeholders = implode(', ', $paramKeys) . ', :o_ID';
+        return "BEGIN $storeProcedureName($placeholders); END;";
+    }
+
+    private static function createSqlQueryActualizar($storeProcedureName, $paramKeys)
+    {
+        $placeholders = implode(', ', $paramKeys);
         return "BEGIN $storeProcedureName($placeholders); END;";
     }
 }

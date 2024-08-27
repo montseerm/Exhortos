@@ -16,6 +16,7 @@ Route::controller(LoginController::class)->group(function () {
 Route::controller(ExhortoController::class)->group(function () {
     Route::get('exhorto/{id?}', 'show')->middleware('auth:sanctum')->where('id', '[0-9]+')->name('exhorto.show');
     Route::post('exhorto', 'save')->middleware('auth:sanctum')->name('exhorto.save');
+    Route::put('exhorto', 'update')->middleware('auth:sanctum')->name('exhorto.update');
 });
 
 Route::controller(ArchivoController::class)->group(function () {

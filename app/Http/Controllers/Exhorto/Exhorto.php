@@ -62,7 +62,6 @@ class Exhorto implements IExhorto
     public function show(int $id = null): array
     {
         $exhorto = ExhortoModel::find($id);
-        // dd($exhorto->expediente);
 
         if (!$exhorto) {
             return [
@@ -125,6 +124,37 @@ class Exhorto implements IExhorto
             'areaRecibeNombre' => $exhorto->expediente?->juzgado->descripcion,
             'urlInfo' => null,
         ];
+    }
+
+    public function update($request)
+    {
+        $previousExhorto = ExhortoModel::where('id', $request->input('actualizacionOrigenId'))
+            ->where('exhorto_origen_id', $request->input('exhortoId'))
+            ->first();
+
+        if (!$previousExhorto) {
+            return [
+                'success' => false,
+                'message' => 'No existe el exhorto relacionado con la información de la actualización.',
+            ];
+        }
+
+        DB::connection('oracle')->beginTransaction();
+
+        try {
+            //Registrar Actualización
+            ExhortoModel::actualizarExhorto($request);
+
+            DB::connection('oracle')->commit();
+
+            return [
+                'success' => true,
+                'data' => ["Se actulizo :D"],
+            ];
+        } catch (\Exception $e) {
+            DB::connection('oracle')->rollBack();
+            throw new \Exception("Error al guardar los datos: " . $e->getMessage());
+        }
     }
 
     public function save($request)
