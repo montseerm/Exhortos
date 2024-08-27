@@ -10,16 +10,6 @@ use App\Models\ExpedienteModel;
 
 trait HasExhortoRelationships
 {
-    // * Extructura
-    // return $this->hasManyThrough(
-    //     ModelPrincipal::class,
-    //     ModelPivot::class,
-    //     'foreign_key',
-    //     'local_key',
-    //     'local_key',
-    //     'foreign_key'
-    // );
-
     public function personasActoras()
     {
         return $this->hasManyThrough(
