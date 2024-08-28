@@ -35,10 +35,10 @@ class ArchivoController extends Controller
     {
         // Recibe el archivo y el id del exhorto nacional
         $file = $request->file('archivo');
-        $idExhortoNacional = $request->input('exhortoOrigenId');
+        $idExhortoOrigen = $request->input('exhortoOrigenId');
 
         // Guarda el archivo y obtiene el resultado
-        $result = $this->IArchivo->save($file, $idExhortoNacional);
+        $result = $this->IArchivo->save($file, $idExhortoOrigen);
 
         // Retornar respuesta
         if (!$result['success']) {
@@ -49,7 +49,7 @@ class ArchivoController extends Controller
                     'nombreArchivo' => $this->IArchivo->getFileName(),
                     'tamaño' => $this->IArchivo->getFileSize()
                 ],
-                'acuse' => $this->IExhorto->showAcuse($idExhortoNacional)
+                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen)
             ]);
         }
     }

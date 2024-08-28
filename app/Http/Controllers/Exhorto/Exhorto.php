@@ -111,9 +111,9 @@ class Exhorto implements IExhorto
         ];
     }
 
-    public function showAcuse(int $id): array
+    public function showAcuse(int $idExhortoOrigen): array
     {
-        $exhorto = ExhortoModel::find($id);
+        $exhorto = ExhortoModel::where('EXHORTO_ORIGEN_ID', $idExhortoOrigen)->first();
 
         return [
             'exhortoOrigenId' => $exhorto->exhorto_origen_id,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Archivo;
 
 use App\Interfaces\IArchivo;
 use App\Models\ExhortoAdjuntoModel;
+use App\Models\ExhortoNacionalModel as ExhortoModel;
 use App\Http\Controllers\Archivo\SaveDatabase;
 
 class Archivo implements IArchivo
@@ -55,16 +56,26 @@ class Archivo implements IArchivo
         return round($size, $precision) . " {$units[$unitIndex]}";
     }
 
-    public function save($file, $idExhortoNacional = null)
+    public function save($file, $idExhortoOrigen = null)
     {
         // Establece la información del archivo
         $this->setFileName($file->getClientOriginalName());
         $this->setFileSize($this->sizeToUnit($file->getSize()));
         $this->setFileBinary($file->get());
 
+        //Obtiene el id del exhorto nacional
+        $exhortoNacional = ExhortoModel::where('EXHORTO_ORIGEN_ID', $idExhortoOrigen)->first();
+
+        if (!$exhortoNacional) {
+            return [
+                'success' => false,
+                'message' => 'No existe exhorto relacionado con el id proporcionado'
+            ];
+        }
+
         // Verifica el archivo previo y guarda si existe
         $previousFile = ExhortoAdjuntoModel::where('NOMBRE_ARCHIVO', $this->getFileName())
-            ->where('EXHORTO_NAC_ID', $idExhortoNacional)
+            ->where('EXHORTO_NAC_ID', $exhortoNacional->id)
             ->first();
 
         if (!$previousFile) {
@@ -78,7 +89,7 @@ class Archivo implements IArchivo
         $previousFile->archivo = $this->getFileBinary();
         $previousFile->tipo = $previousFile->TypeDocumentToId($previousFile->tipo);
 
-        $saveFile = new SaveDatabase($previousFile, $idExhortoNacional);
+        $saveFile = new SaveDatabase($previousFile, $exhortoNacional->id);
 
         if (!$saveFile->save()) {
             return [
