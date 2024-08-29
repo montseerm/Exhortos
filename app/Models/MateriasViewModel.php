@@ -9,6 +9,6 @@ class MateriasViewModel extends Model
 {
        public $timestamps = false;
        protected $connection = 'oracle';
-       protected $primaryKey = 'clave';
+       protected $primaryKey = 'CLAVE';
        protected $table = 'OPC.MATERIAS_OPC_VIEW';
 }
