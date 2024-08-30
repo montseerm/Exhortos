@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers\Tools;
 
-use App\Http\Controllers\Controller;
-
-class Token extends Controller
+class Token
 {
     public static function generate($length = 32)
     {
