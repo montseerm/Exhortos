@@ -4,59 +4,21 @@ namespace App\Http\Controllers\Exhorto;
 
 use App\Interfaces\IExhorto;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 use App\Models\PersonaModel;
 use App\Models\ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
 use App\Http\Controllers\Tools\NumberFormatter;
-use App\Http\Controllers\Tools\JuzgadoParse;
+use App\Http\Controllers\Tools\ExhortoPrepare;
+use Illuminate\Http\Request;
 
 class Exhorto implements IExhorto
 {
+    private $user;
 
-    public function preparePartes($actoras, $demandadas)
+    public function __construct(Request $request)
     {
-        $partes = [];
-
-        foreach ($actoras as $actora) {
-            $partes[] = [
-                'nombre' => $actora['nombre'],
-                'apellidoPaterno' => $actora['primer_apellido'],
-                'apellidoMaterno' => $actora['segundo_apellido'],
-                'genero' => null,
-                'esPersonaMoral' => $actora['tipo_persona'] == 'F' ? false : true,
-                'tipoParte' => 1,
-                'tipoParteNombre' => 'Actor',
-            ];
-        }
-
-        foreach ($demandadas as $demandada) {
-            $partes[] = [
-                'nombre' => $demandada['nombre'],
-                'apellidoPaterno' => $demandada['primer_apellido'],
-                'apellidoMaterno' => $demandada['segundo_apellido'],
-                'genero' => null,
-                'esPersonaMoral' => $demandada['tipo_persona'] == 'F' ? false : true,
-                'tipoParte' => 2,
-                'tipoParteNombre' => 'Demandado',
-            ];
-        }
-
-        return $partes;
-    }
-
-    public function prepareArchivos($exhortosAdjuntos)
-    {
-        $archivos = [];
-
-        foreach ($exhortosAdjuntos as $archivo) {
-            $archivo->tipo = $archivo->TypeDocumentToId($archivo->tipo);
-            $archivos[] = [
-                'nombreArchivo' => $archivo->nombre_archivo,
-                'tipoDocumento' => $archivo->tipo,
-            ];
-        }
-
-        return $archivos;
+        $this->user = User::where('token', $request->header('X-API-Key'))->first();
     }
 
     public function show(int $id = null): array
@@ -66,18 +28,29 @@ class Exhorto implements IExhorto
         if (!$exhorto) {
             return [
                 'success' => false,
-                'message' => 'No existe el exhorto solicitado.',
+                'message' => 'No se encontró el exhorto.',
+                'code' => 404,
+            ];
+        }
+
+        if ($this->user->cannot('view', $exhorto)) {
+            return [
+                'success' => false,
+                'message' => 'No tienes permisos para ver este exhorto.',
+                'code' => 401,
             ];
         }
 
         $estadoOrigenId = NumberFormatter::textToNumber($exhorto->entidad_procedencia);
-        $juzgadoOrigenId = JuzgadoParse::parse($exhorto->juzgado_procedencia)['id'];
-        $juzgadoOrigenNombre = JuzgadoParse::parse($exhorto->juzgado_procedencia)['nombre'];
-        $partes = $this->preparePartes($exhorto->personasActoras, $exhorto->personasDemandadas);
-        $archivos = $this->prepareArchivos($exhorto->exhortosAdjuntos);
+        $juzgadoOrigenId = ExhortoPrepare::juzgadoProcedencia($exhorto->juzgado_procedencia)['id'];
+        $juzgadoOrigenNombre = ExhortoPrepare::juzgadoProcedencia($exhorto->juzgado_procedencia)['nombre'];
+        $partes = ExhortoPrepare::participantes($exhorto->personasActoras, $exhorto->personasDemandadas);
+        $archivos = ExhortoPrepare::archivos($exhorto->exhortosAdjuntos);
 
         return [
             'success' => true,
+            'code' => 200,
+            'message' => 'Exhorto encontrado.',
             'data' => [
                 'exhortoOrigenId' => $exhorto->exhorto_origen_id,
                 'folioSeguimiento' => $exhorto->id,

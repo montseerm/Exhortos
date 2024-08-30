@@ -6,11 +6,14 @@ use App\Interfaces\IMessage;
 use App\Interfaces\IExhorto;
 use App\Http\Requests\RecibirExhortoRequest;
 use App\Http\Requests\ActualizarExhortoRequest;
+use App\Models\User;
+use App\Models\ExhortoNacionalModel;
+use Illuminate\Http\Request;
 
 class ExhortoController extends Controller
 {
     protected $IExhorto;
-    private $IMessage;
+    protected $IMessage;
 
     public function __construct(IExhorto $IExhorto, IMessage $IMessage)
     {
@@ -18,26 +21,15 @@ class ExhortoController extends Controller
         $this->IMessage = $IMessage;
     }
 
-    private function message($success, $message, $code, $errors = [], $data = [])
-    {
-        $this->IMessage->setSuccess($success);
-        $this->IMessage->setMessage($message);
-        $this->IMessage->setCode($code);
-        $this->IMessage->setData($data);
-        $this->IMessage->setErrors($errors);
-
-        return $this->IMessage->response();
-    }
-
     public function show($id = null)
     {
         $exhorto = $this->IExhorto->show($id);
 
         if (!$exhorto['success']) {
-            return $this->message(false, "{$exhorto['message']}", 404);
+            return $this->IMessage->messageFalse($exhorto['message'], $exhorto['code']);
         }
 
-        return $this->message(true, 'Exhorto encontrado.', 200, [], $exhorto['data']);
+        return $this->IMessage->messageTrue('Exhorto encontrado.', $exhorto['data']);
     }
 
     public function update(ActualizarExhortoRequest $request)
@@ -45,17 +37,16 @@ class ExhortoController extends Controller
         $exhorto = $this->IExhorto->update($request);
 
         if (!$exhorto['success']) {
-            return $this->message(false, "{$exhorto['message']}", 404);
+            return $this->IMessage->messageFalse($exhorto['message'], 404);
         }
-
-        return $this->message(true, 'Exhorto actualizado.', 200, [], $exhorto['data']);
+        return $this->IMessage->messageTrue('Exhorto actualizado.', $exhorto['data']);
     }
 
     public function save(RecibirExhortoRequest $request)
     {
-        $idGenerado = $this->IExhorto->save($request);
+        $this->IExhorto->save($request);
 
-        return $this->message(true, 'Exhorto recibido.', 200, [
+        return $this->IMessage->messageTrue('Exhorto recibido.', [
             'exhortoOrigenId' => $request->exhortoOrigenId,
             'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
         ]);

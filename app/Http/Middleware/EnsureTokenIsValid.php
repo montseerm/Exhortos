@@ -38,11 +38,7 @@ class EnsureTokenIsValid
     public function handle(Request $request, Closure $next): Response
     {
         if (!User::where('token', $request->header('X-API-Key'))->first()) {
-            $this->IMessage->setSuccess(false);
-            $this->IMessage->setMessage('Unauthorized');
-            $this->IMessage->setCode(401);
-            $this->IMessage->setErrors(['Invalid token.']);
-
+            $this->IMessage->messageFalse('No autorizado', 401, ['Token inválido']);
             return $this->IMessage->response();
         }
 

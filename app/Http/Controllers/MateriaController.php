@@ -18,10 +18,7 @@ class MateriaController extends Controller
     {
         $materias = MateriasViewModel::all()->toArray();
 
-        $this->IMessage->setSuccess(true);
-        $this->IMessage->setCode(200);
-        $this->IMessage->setMessage('Catalogo de materias');
-        $this->IMessage->setData($materias);
+        $this->IMessage->messageTrue('Catalogo de materias', $materias);
 
         return $this->IMessage->response();
     }

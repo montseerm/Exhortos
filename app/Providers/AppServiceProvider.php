@@ -12,6 +12,10 @@ use App\Http\Controllers\Tools\Message;
 use App\Http\Controllers\Exhorto\Exhorto;
 use App\Http\Controllers\Archivo\Archivo;
 
+use App\Models\ExhortoNacionalModel;
+use App\Policies\ExhortosPolicy;
+use Illuminate\Support\Facades\Gate;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -29,6 +33,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(ExhortoNacionalModel::class, ExhortosPolicy::class);
     }
 }

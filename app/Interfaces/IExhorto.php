@@ -2,6 +2,8 @@
 
 namespace App\Interfaces;
 
+use App\Models\User;
+
 interface IExhorto
 {
     public function show(int $id = null): array;

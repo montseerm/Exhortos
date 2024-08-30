@@ -5,7 +5,6 @@ use App\Http\Controllers\ArchivoController;
 use App\Http\Controllers\ExhortoController;
 use App\Http\Controllers\MateriaController;
 
-
 Route::controller(ExhortoController::class)->group(function () {
     Route::get('exhorto/{id?}', 'show')->where('id', '[0-9]+')->name('exhorto.show');
     Route::post('exhorto', 'save')->name('exhorto.save');

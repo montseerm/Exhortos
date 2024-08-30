@@ -51,11 +51,11 @@ class ActualizarExhortoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $this->iMessage->setSuccess(false);
-        $this->iMessage->setMessage('Error de validación en los datos enviados');
-        $this->iMessage->setCode(400);
-        $this->iMessage->setErrors($validator->errors()->all());
-
+        $this->iMessage->messageFalse(
+            'Error de validación en los datos enviados',
+            400,
+            $validator->errors()->all()
+        );
 
         throw new HttpResponseException($this->iMessage->response());
     }

@@ -21,29 +21,45 @@ class Message implements IMessage
         $this->code = 500;
     }
 
-    public function setSuccess(bool $success)
+    private function setSuccess(bool $success)
     {
         $this->success = $success;
     }
 
-    public function setMessage(string $message)
+    private function setMessage(string $message)
     {
         $this->message = $message;
     }
 
-    public function setErrors(array $errors)
+    private function setErrors(array $errors)
     {
         $this->errors = $errors;
     }
 
-    public function setData(array $data)
+    private function setData(array $data)
     {
         $this->data = $data;
     }
 
-    public function setCode(int $code)
+    private function setCode(int $code)
     {
         $this->code = $code;
+    }
+
+    public function messageTrue($message, $data = [])
+    {
+        $this->setSuccess(true);
+        $this->setMessage($message);
+        $this->setCode(200);
+        $this->setData($data);
+    }
+
+    public function messageFalse($message, $code = 500, $errors = [])
+    {
+        $this->setSuccess(false);
+        $this->setMessage($message);
+        $this->setCode($code);
+        $this->setErrors($errors);
     }
 
     public function response()
