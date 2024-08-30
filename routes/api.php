@@ -24,5 +24,5 @@ Route::controller(ArchivoController::class)->group(function () {
 });
 
 Route::controller(MateriaController::class)->group(function () {
-    Route::get('materia', 'index')->middleware('auth:sanctum')->name('materia.index');
+    Route::get('materia', 'index')->name('materia.index');
 });
