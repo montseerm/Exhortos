@@ -105,10 +105,12 @@ class Exhorto implements IExhorto
             ->where('exhorto_origen_id', $request->input('exhortoId'))
             ->first();
 
-        if (!$previousExhorto) {
+        if ($this->user->cannot('view', $previousExhorto)) {
             return [
                 'success' => false,
-                'message' => 'No existe el exhorto relacionado con la información de la actualización.',
+                'message' => "No es posible actualizar el exhorto.",
+                'code' => 401,
+                'error' => ['No tienes permisos para actualizar este exhorto.'],
             ];
         }
 
@@ -122,6 +124,7 @@ class Exhorto implements IExhorto
 
             return [
                 'success' => true,
+                'message' => 'Exhorto actualizado.',
                 'data' => [
                     'exhortoId' => $request->input('exhortoId'),
                     'actualizacionOrigenId' => $request->input('actualizacionOrigenId'),
@@ -140,7 +143,7 @@ class Exhorto implements IExhorto
 
         try {
             //Registrar Exhorto Nacional
-            $exhortoId = ExhortoModel::registrarExhorto($request);
+            $exhortoId = ExhortoModel::registrarExhorto($request, $this->user->id);
 
             //Registrar Personas
             $personas = $request->input('partes');

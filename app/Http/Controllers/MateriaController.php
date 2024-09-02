@@ -18,6 +18,11 @@ class MateriaController extends Controller
     {
         $materias = MateriasViewModel::all()->toArray();
 
+        //Agregar a materias el campo descripcion
+        foreach ($materias as $key => $materia) {
+            $materias[$key]['descripcion'] = "{$materia['nombre']}";
+        }
+
         $this->IMessage->messageTrue('Catalogo de materias', $materias);
 
         return $this->IMessage->response();

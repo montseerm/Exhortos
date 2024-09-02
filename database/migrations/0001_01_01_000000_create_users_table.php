@@ -18,6 +18,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->string('token', 64)->unique();
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
 

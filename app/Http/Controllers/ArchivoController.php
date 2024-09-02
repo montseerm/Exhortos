@@ -20,17 +20,6 @@ class ArchivoController extends Controller
         $this->IExhorto = $IExhorto;
     }
 
-    private function message($success, $message, $code, $errors = [], $data = [])
-    {
-        $this->IMessage->setSuccess($success);
-        $this->IMessage->setMessage($message);
-        $this->IMessage->setCode($code);
-        $this->IMessage->setErrors($errors);
-        $this->IMessage->setData($data);
-
-        return $this->IMessage->response();
-    }
-
     public function save(RecibirArchivoRequest $request)
     {
         // Recibe el archivo y el id del exhorto nacional
@@ -42,9 +31,9 @@ class ArchivoController extends Controller
 
         // Retornar respuesta
         if (!$result['success']) {
-            return $this->message(false, "No se puedo agregar el archivo al exhorto", 500, [$result['message']]);
+            $this->IMessage->messageFalse('No se puedo agregar el archivo al exhorto', $result['code'], [$result['message']]);
         } else {
-            return $this->message(true, "Archivo agregado al exhorto", 200, [], [
+            $this->IMessage->messageTrue('Archivo agregado al exhorto.', [
                 'archivo' => [
                     'nombreArchivo' => $this->IArchivo->getFileName(),
                     'tamaño' => $this->IArchivo->getFileSize()
@@ -52,5 +41,7 @@ class ArchivoController extends Controller
                 'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen)
             ]);
         }
+
+        return $this->IMessage->response();
     }
 }

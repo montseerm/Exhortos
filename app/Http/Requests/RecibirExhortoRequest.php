@@ -4,8 +4,11 @@ namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
 
-use App\Rules\EntidadProcedenciaIdRule;
+use App\Models\User;
+
 use App\Rules\MateriaClaveRule;
+use App\Rules\ExhortoOrigenIdRule;
+use App\Rules\EntidadProcedenciaIdRule;
 
 use Illuminate\Http\Request;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,10 +18,12 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 class RecibirExhortoRequest extends FormRequest
 {
     private IMessage $iMessage;
+    private User $user;
 
-    public function __construct(IMessage $iMessage)
+    public function __construct(IMessage $iMessage, Request $request)
     {
         $this->iMessage = $iMessage;
+        $this->user = User::where('token', $request->header('X-API-Key'))->first();
     }
 
     /**
@@ -38,7 +43,7 @@ class RecibirExhortoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'exhortoOrigenId' => 'required|string|max:200',
+            'exhortoOrigenId' => ['required', 'string', 'max:200', new ExhortoOrigenIdRule($this->user)],
             'municipioDestinoId' => 'required|integer|min:0|max:9999',
             'materiaClave' => ['required', 'string', new MateriaClaveRule],
             'estadoOrigenId' => ['required', 'integer', new EntidadProcedenciaIdRule],

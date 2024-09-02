@@ -3,6 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
+
+use App\Rules\ActualizacionOrigeniIdRule;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -34,7 +37,7 @@ class ActualizarExhortoRequest extends FormRequest
     {
         return [
             'exhortoId' => 'required|string',
-            'actualizacionOrigenId' => 'required|string|max:240',
+            'actualizacionOrigenId' => ['required', 'string', 'max:240', new ActualizacionOrigeniIdRule],
             'tipoActualizacion' => 'required|string|max:90',
             'fechaHora' => 'required|date',
             'descripcion' => 'required|string|max:240',

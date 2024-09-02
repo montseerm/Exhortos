@@ -3,15 +3,23 @@
 namespace App\Http\Controllers\Archivo;
 
 use App\Interfaces\IArchivo;
+use App\Models\User;
 use App\Models\ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
 use App\Http\Controllers\Archivo\SaveDatabase;
+use Illuminate\Http\Request;
 
 class Archivo implements IArchivo
 {
     private $fileName;
     private $fileSize;
     private $fileBinary;
+    private $user;
+
+    public function __construct(Request $request)
+    {
+        $this->user = User::where('token', $request->header('X-API-Key'))->first();
+    }
 
     public function setFileName($fileName)
     {
@@ -66,9 +74,18 @@ class Archivo implements IArchivo
         //Obtiene el id del exhorto nacional
         $exhortoNacional = ExhortoModel::where('EXHORTO_ORIGEN_ID', $idExhortoOrigen)->first();
 
+        if ($this->user->cannot('view', $exhortoNacional)) {
+            return [
+                'success' => false,
+                'message' => 'No tienes los permisos necesarios para agregar un archivo a este exhorto',
+                'code' => 401,
+            ];
+        }
+
         if (!$exhortoNacional) {
             return [
                 'success' => false,
+                'code' => 404,
                 'message' => 'No existe exhorto relacionado con el id proporcionado'
             ];
         }
@@ -81,6 +98,7 @@ class Archivo implements IArchivo
         if (!$previousFile) {
             return [
                 'success' => false,
+                'code' => 404,
                 'message' => 'No existe archivo previo con el mismo nombre y exhorto nacional'
             ];
         }
@@ -94,6 +112,7 @@ class Archivo implements IArchivo
         if (!$saveFile->save()) {
             return [
                 'success' => false,
+                'code' => 500,
                 'message' => 'Ocurrió un error al intentar guardar el archivo en la base de datos'
             ];
         }
