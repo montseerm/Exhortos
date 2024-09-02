@@ -34,10 +34,10 @@ class ExhortosPolicy
     /**
      * Determine whether the user can update the model.
      */
-    // public function update(User $user, ExhortoNacionalModel $exhortoNacionalModel): bool
-    // {
-    //     //
-    // }
+    public function update(User $user, ExhortoNacionalModel $exhortoNacionalModel): bool
+    {
+        return $user->id == $exhortoNacionalModel->sys_ins_user;
+    }
 
     /**
      * Determine whether the user can delete the model.

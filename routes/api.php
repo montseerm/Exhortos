@@ -6,13 +6,13 @@ use App\Http\Controllers\ExhortoController;
 use App\Http\Controllers\MateriaController;
 
 Route::controller(ExhortoController::class)->group(function () {
-    Route::get('exhorto/{id?}', 'show')->where('id', '[0-9]+')->name('exhorto.show');
-    Route::post('exhorto', 'save')->name('exhorto.save');
-    Route::put('exhorto', 'update')->name('exhorto.update');
+    Route::get('exhorto/consultar/{id?}', 'show')->where('id', '[0-9]+')->name('exhorto.show');
+    Route::post('exhorto/registrar', 'save')->name('exhorto.save');
+    Route::post('exhorto/actualizar', 'update')->name('exhorto.update');
 });
 
 Route::controller(ArchivoController::class)->group(function () {
-    Route::post('archivo', 'save')->name('archivo.save');
+    Route::post('archivo/exhorto/registrar', 'save')->name('archivo.exhorto.save');
 });
 
 Route::controller(MateriaController::class)->group(function () {

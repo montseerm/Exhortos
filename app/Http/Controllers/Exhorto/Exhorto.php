@@ -25,14 +25,6 @@ class Exhorto implements IExhorto
     {
         $exhorto = ExhortoModel::find($id);
 
-        if (!$exhorto) {
-            return [
-                'success' => false,
-                'message' => 'No se encontró el exhorto.',
-                'code' => 404,
-            ];
-        }
-
         if ($this->user->cannot('view', $exhorto)) {
             return [
                 'success' => false,
@@ -101,19 +93,6 @@ class Exhorto implements IExhorto
 
     public function update($request)
     {
-        $previousExhorto = ExhortoModel::where('id', $request->input('actualizacionOrigenId'))
-            ->where('exhorto_origen_id', $request->input('exhortoId'))
-            ->first();
-
-        if ($this->user->cannot('view', $previousExhorto)) {
-            return [
-                'success' => false,
-                'message' => "No es posible actualizar el exhorto.",
-                'code' => 401,
-                'error' => ['No tienes permisos para actualizar este exhorto.'],
-            ];
-        }
-
         DB::connection('oracle')->beginTransaction();
 
         try {

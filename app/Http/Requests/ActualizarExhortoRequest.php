@@ -6,9 +6,13 @@ use App\Interfaces\IMessage;
 
 use App\Rules\ActualizacionOrigeniIdRule;
 
+use App\Models\User;
+use App\Models\ExhortoNacionalModel as ExhortoModel;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Auth\Access\AuthorizationException;
 
 class ActualizarExhortoRequest extends FormRequest
 {
@@ -24,8 +28,31 @@ class ActualizarExhortoRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: Change this to Spatie Permission
-        return true;
+        $user = User::where('token', $this->header('X-API-Key'))->first();
+        $exhorto = ExhortoModel::where('id', $this->input('actualizacionOrigenId'))
+            ->where('exhorto_origen_id', $this->input('exhortoId'))
+            ->first();
+
+        return $user->can('update', $exhorto);
+    }
+
+    /**
+     * Handle a failed authorization attempt.
+     *
+     * Sends a JSON response with a 403 status code and a custom error message
+     * when the user is not authorized to update the record.
+     * 
+     * @throws \Illuminate\Http\Exceptions\HttpResponseException
+     */
+    protected function failedAuthorization()
+    {
+        $this->iMessage->messageFalse(
+            'Error de autorización',
+            403,
+            ['No tienes permisos para actualizar este exhorto.']
+        );
+
+        throw new HttpResponseException($this->iMessage->response());
     }
 
     /**
