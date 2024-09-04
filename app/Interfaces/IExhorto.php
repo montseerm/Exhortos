@@ -10,4 +10,5 @@ interface IExhorto
     public function showAcuse(int $id): array;
     public function update($data);
     public function save($data);
+    public function saveRespuesta($data);
 }

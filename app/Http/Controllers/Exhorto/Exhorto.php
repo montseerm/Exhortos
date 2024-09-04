@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\PersonaModel;
 use App\Models\ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
+use App\Models\mysql\ExhortoDiligencia;
+use App\Models\mysql\ArchivoDiligencia;
 use App\Http\Controllers\Tools\NumberFormatter;
 use App\Http\Controllers\Tools\ExhortoPrepare;
 use Illuminate\Http\Request;
@@ -144,6 +146,28 @@ class Exhorto implements IExhorto
         } catch (\Exception $e) {
             DB::connection('oracle')->rollBack();
             throw new \Exception("Error al guardar los datos: " . $e->getMessage());
+        }
+    }
+
+    public function saveRespuesta($request)
+    {
+        $exhortoDiligencia = ExhortoDiligencia::create([
+            'exhortoId' => $request->input('exhortoId'),
+            'respuestaOrigenId' => $request->input('respuestaOrigenId'),
+            'municipioTurnadoId' => $request->input('municipioTurnadoId'),
+            'areaTurnadoId' => $request->input('areaTurnadoId'),
+            'areaTurnadoNombre' => $request->input('areaTurnadoNombre'),
+            'numeroExhorto' => $request->input('numeroExhorto'),
+            'tipoDiligenciado' => $request->input('tipoDiligenciado'),
+            'observaciones' => $request->input('observaciones'),
+        ]);
+
+        foreach ($request->input('archivos') as $archivo) {
+            ArchivoDiligencia::create([
+                'diligencia_nac_id' => $exhortoDiligencia->id,
+                'nombre_archivo' => $archivo['nombreArchivo'],
+                'tipo' => $archivo['tipoDocumento'],
+            ]);
         }
     }
 }

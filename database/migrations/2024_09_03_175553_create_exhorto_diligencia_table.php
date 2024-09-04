@@ -12,15 +12,15 @@ return new class extends Migration
     public function up()
     {
         Schema::create('exhorto_diligencia', function (Blueprint $table) {
-            $table->id('exhortoId');
-            $table->unsignedBigInteger('respuestaOrigenId')->unique();
-            $table->unsignedBigInteger('municipioTurnadoId')->unique();
-            $table->unsignedBigInteger('areaTurnadoId')->nullable();
+            $table->id('id');
+            $table->string('exhortoId');
+            $table->string('respuestaOrigenId');
+            $table->string('municipioTurnadoId');
+            $table->string('areaTurnadoId')->nullable();
             $table->string('areaTurnadoNombre');
             $table->string('numeroExhorto');
             $table->string('tipoDiligenciado');
             $table->text('observaciones')->nullable();
-            // $table->json('archivos')->nullable();
             $table->timestamps();
         });
     }

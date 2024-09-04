@@ -8,6 +8,7 @@ use App\Http\Controllers\MateriaController;
 Route::controller(ExhortoController::class)->group(function () {
     Route::get('exhorto/consultar/{id?}', 'show')->where('id', '[0-9]+')->name('exhorto.show');
     Route::post('exhorto/registrar', 'save')->name('exhorto.save');
+    Route::post('exhorto/respuesta', 'saveRespuesta')->name('exhorto.respuesta.save');
     Route::post('exhorto/actualizar', 'update')->name('exhorto.update');
 });
 

@@ -6,6 +6,7 @@ use App\Interfaces\IMessage;
 use App\Interfaces\IExhorto;
 use App\Http\Requests\RecibirExhortoRequest;
 use App\Http\Requests\ActualizarExhortoRequest;
+use App\Http\Requests\RespuestaExhortoRequest;
 
 class ExhortoController extends Controller
 {
@@ -50,6 +51,18 @@ class ExhortoController extends Controller
 
         $this->IMessage->messageTrue('Exhorto recibido.', [
             'exhortoOrigenId' => $request->exhortoOrigenId,
+            'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
+        ]);
+
+        return $this->IMessage->response();
+    }
+
+    public function saveRespuesta(RespuestaExhortoRequest $request)
+    {
+        $this->IExhorto->saveRespuesta($request);
+
+        $this->IMessage->messageTrue('Respuesta enviada.', [
+            'exhortoId' => $request->exhortoId,
             'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
         ]);
 

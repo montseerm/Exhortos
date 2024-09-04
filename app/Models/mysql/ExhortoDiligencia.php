@@ -1,16 +1,17 @@
 <?php
 
-namespace App\mysql\Models;
+namespace App\Models\mysql;
 
-use App\mysql\Models\ArchivoDiligencia;
+use App\Models\mysql\ArchivoDiligencia;
 use Illuminate\Database\Eloquent\Model;
 
 class ExhortoDiligencia extends Model
 {
     protected $table = 'exhorto_diligencia';
-    protected $primaryKey = 'exhortoId';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
+        'exhortoId',
         'respuestaOrigenId',
         'municipioTurnadoId',
         'areaTurnadoId',
@@ -22,6 +23,6 @@ class ExhortoDiligencia extends Model
 
     public function archivos()
     {
-        return $this->hasMany(ArchivoDiligencia::class, 'diligencia_nac_id', 'exhortoId');
+        return $this->hasMany(ArchivoDiligencia::class, 'diligencia_nac_id', 'id');
     }
 }

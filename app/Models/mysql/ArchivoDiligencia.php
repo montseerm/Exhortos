@@ -1,8 +1,8 @@
 <?php
 
-namespace App\mysql\Models;
+namespace App\Models\mysql;
 
-use App\mysql\Models\ExhortoDiligencia;
+use App\Models\mysql\ExhortoDiligencia;
 use Illuminate\Database\Eloquent\Model;
 
 class ArchivoDiligencia extends Model
@@ -25,6 +25,6 @@ class ArchivoDiligencia extends Model
 
     public function exhortoDiligencia()
     {
-        return $this->belongsTo(ExhortoDiligencia::class, 'diligencia_nac_id', 'exhortoId');
+        return $this->belongsTo(ExhortoDiligencia::class, 'diligencia_nac_id', 'id');
     }
 }
