@@ -5,7 +5,7 @@ namespace App\Traits;
 use App\Models\PersonaModel;
 use App\Models\Pivot\ActorModel;
 use App\Models\Pivot\DemandadoModel;
-use App\Models\ExhortoAdjuntoModel;
+use App\Models\Archivo\ExhortoAdjuntoModel_Oracle as ExhortoAdjuntoModel;
 use App\Models\ExpedienteModel;
 use App\Models\EntidadFederativaModel;
 use App\Models\MateriasViewModel;

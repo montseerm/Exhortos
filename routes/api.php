@@ -13,7 +13,8 @@ Route::controller(ExhortoController::class)->group(function () {
 });
 
 Route::controller(ArchivoController::class)->group(function () {
-    Route::post('archivo/exhorto/registrar', 'save')->name('archivo.exhorto.save');
+    Route::post('archivo/exhorto/registrar', 'saveArchivoExhorto')->name('archivo.exhorto.save');
+    Route::post('archivo/respuesta/registrar', 'saveArchivoRespuesta')->name('archivo.respuesta.save');
 });
 
 Route::controller(MateriaController::class)->group(function () {

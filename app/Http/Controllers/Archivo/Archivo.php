@@ -6,7 +6,9 @@ use App\Interfaces\IArchivo;
 use App\Models\User;
 use App\Models\ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
-use App\Http\Controllers\Archivo\SaveDatabase;
+use App\Http\Controllers\Archivo\Save\SaveContext;
+use App\Http\Controllers\Archivo\Save\SaveDatabaseMysql;
+use App\Http\Controllers\Archivo\Save\SaveDatabaseOracle;
 use Illuminate\Http\Request;
 
 class Archivo implements IArchivo
@@ -64,50 +66,31 @@ class Archivo implements IArchivo
         return round($size, $precision) . " {$units[$unitIndex]}";
     }
 
-    public function save($file, $idExhortoOrigen = null)
+    public function save($file, $idExhortoOrigen = null, $typeSave = null)
     {
         // Establece la información del archivo
         $this->setFileName($file->getClientOriginalName());
         $this->setFileSize($this->sizeToUnit($file->getSize()));
         $this->setFileBinary($file->get());
 
-        //Obtiene el id del exhorto nacional
-        $exhortoNacional = ExhortoModel::where('EXHORTO_ORIGEN_ID', $idExhortoOrigen)->first();
-
-        if ($this->user->cannot('view', $exhortoNacional)) {
-            return [
-                'success' => false,
-                'message' => 'No tienes los permisos necesarios para agregar un archivo a este exhorto',
-                'code' => 401,
-            ];
+        switch ($typeSave) {
+            case 'exhorto':
+                $saveFile = new SaveContext(
+                    new SaveDatabaseOracle($file, $idExhortoOrigen)
+                );
+                break;
+            case 'respuesta':
+                $saveFile = new SaveContext(
+                    new SaveDatabaseMysql($file, $idExhortoOrigen)
+                );
+                break;
+            default:
+                return [
+                    'success' => false,
+                    'code' => 400,
+                    'message' => 'Tipo de guardado no válido'
+                ];
         }
-
-        if (!$exhortoNacional) {
-            return [
-                'success' => false,
-                'code' => 404,
-                'message' => 'No existe exhorto relacionado con el id proporcionado'
-            ];
-        }
-
-        // Verifica el archivo previo y guarda si existe
-        $previousFile = ExhortoAdjuntoModel::where('NOMBRE_ARCHIVO', $this->getFileName())
-            ->where('EXHORTO_NAC_ID', $exhortoNacional->id)
-            ->first();
-
-        if (!$previousFile) {
-            return [
-                'success' => false,
-                'code' => 404,
-                'message' => 'No existe archivo previo con el mismo nombre y exhorto nacional'
-            ];
-        }
-
-        // Actualiza el archivo y guarda en la base de datos
-        $previousFile->archivo = $this->getFileBinary();
-        $previousFile->tipo = $previousFile->TypeDocumentToId($previousFile->tipo);
-
-        $saveFile = new SaveDatabase($previousFile, $exhortoNacional->id);
 
         if (!$saveFile->save()) {
             return [

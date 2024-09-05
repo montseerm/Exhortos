@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Models\mysql;
+namespace App\Models\Archivo;
 
 use App\Models\mysql\ExhortoDiligencia;
 use Illuminate\Database\Eloquent\Model;
 
-class ArchivoDiligencia extends Model
+class ExhortoAdjuntoModel_Mysql extends Model
 {
     protected $table = 'archivo_diligencia';
 

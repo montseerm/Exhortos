@@ -6,7 +6,7 @@ use App\Interfaces\IExhorto;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\PersonaModel;
-use App\Models\ExhortoAdjuntoModel;
+use App\Models\Archivo\ExhortoAdjuntoModel_Oracle as ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
 use App\Models\mysql\ExhortoDiligencia;
 use App\Models\mysql\ArchivoDiligencia;

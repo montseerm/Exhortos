@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Archivo;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Http\Controllers\Tools\StoreProcedure;
 
-class ExhortoAdjuntoModel extends Model
+class ExhortoAdjuntoModel_Oracle extends Model
 {
     public $timestamps = false;
     protected $primaryKey = 'ID';
@@ -38,11 +38,11 @@ class ExhortoAdjuntoModel extends Model
     }
 
 
-    public static function actualizarArchivo($previousFile, $exhortoId)
+    public static function actualizarArchivo($previousFile)
     {
         $storeProcedure = new StoreProcedure('OPC.SP_INSERT_ARCHIVO');
 
-        $storeProcedure->addInParam('P_EXHORTO_NAC_ID', $exhortoId);
+        $storeProcedure->addInParam('P_EXHORTO_NAC_ID', $previousFile->exhorto_nac_id);
         $storeProcedure->addInParam('P_NOMBRE_ARCHIVO', $previousFile->nombre_archivo);
         $storeProcedure->addInParam('P_TIPO', $previousFile->tipo);
         $storeProcedure->addInParamBlob('P_ARCHIVO', base64_encode($previousFile->archivo));

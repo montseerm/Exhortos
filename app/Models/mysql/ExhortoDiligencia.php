@@ -2,7 +2,7 @@
 
 namespace App\Models\mysql;
 
-use App\Models\mysql\ArchivoDiligencia;
+use App\Models\Archivo\ExhortoAdjuntoModel_Mysql as ArchivoDiligencia;
 use Illuminate\Database\Eloquent\Model;
 
 class ExhortoDiligencia extends Model
