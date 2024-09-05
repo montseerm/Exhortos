@@ -38,7 +38,7 @@ class ArchivoController extends Controller
                     'nombreArchivo' => $this->IArchivo->getFileName(),
                     'tamaño' => $this->IArchivo->getFileSize()
                 ],
-                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen)
+                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen, 'exhorto')
             ]);
         }
 
@@ -63,7 +63,7 @@ class ArchivoController extends Controller
                     'nombreArchivo' => $this->IArchivo->getFileName(),
                     'tamaño' => $this->IArchivo->getFileSize()
                 ],
-                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen)
+                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen, 'respuesta')
             ]);
         }
 

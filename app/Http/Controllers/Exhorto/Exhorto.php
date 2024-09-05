@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Exhorto;
 
+use App\Http\Controllers\Exhorto\Acuse\AcuseContext;
 use App\Interfaces\IExhorto;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
@@ -9,10 +10,13 @@ use App\Models\PersonaModel;
 use App\Models\Archivo\ExhortoAdjuntoModel_Oracle as ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
 use App\Models\mysql\ExhortoDiligencia;
-use App\Models\mysql\ArchivoDiligencia;
+use App\Models\Archivo\ExhortoAdjuntoModel_Mysql;
 use App\Http\Controllers\Tools\NumberFormatter;
 use App\Http\Controllers\Tools\ExhortoPrepare;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Exhorto\Acuse\AcuseOracle;
+use App\Http\Controllers\Exhorto\Acuse\AcuseMysql;
+
 
 class Exhorto implements IExhorto
 {
@@ -78,19 +82,16 @@ class Exhorto implements IExhorto
         ];
     }
 
-    public function showAcuse(int $idExhortoOrigen): array
+    public function showAcuse(int $idExhortoOrigen, $typeAcuse = null): array
     {
-        $exhorto = ExhortoModel::where('EXHORTO_ORIGEN_ID', $idExhortoOrigen)->first();
-
-        return [
-            'exhortoOrigenId' => $exhorto->exhorto_origen_id,
-            'folioSeguimiento' => $exhorto->id,
-            'fechaHoraRecepcion' => $exhorto->sys_ins_time,
-            'municipioAreaRecibeId' => $exhorto->municipio_destino,
-            'areaRecibeId' => $exhorto->expediente?->juicio_id,
-            'areaRecibeNombre' => $exhorto->expediente?->juzgado->descripcion,
-            'urlInfo' => null,
-        ];
+        switch ($typeAcuse) {
+            case 'exhorto':
+                $acuse = new AcuseContext(new AcuseOracle());
+                return $acuse->show($idExhortoOrigen);
+            case 'respuesta':
+                $acuse = new AcuseContext(new AcuseMysql());
+                return $acuse->show($idExhortoOrigen);
+        }
     }
 
     public function update($request)
@@ -163,7 +164,7 @@ class Exhorto implements IExhorto
         ]);
 
         foreach ($request->input('archivos') as $archivo) {
-            ArchivoDiligencia::create([
+            ExhortoAdjuntoModel_Mysql::create([
                 'diligencia_nac_id' => $exhortoDiligencia->id,
                 'nombre_archivo' => $archivo['nombreArchivo'],
                 'tipo' => $archivo['tipoDocumento'],
