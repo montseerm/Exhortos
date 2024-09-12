@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ArchivoController;
 use App\Http\Controllers\ExhortoController;
 use App\Http\Controllers\MateriaController;
+use App\Http\Controllers\PromocionController;
 
 Route::controller(ExhortoController::class)->group(function () {
     Route::get('exhorto/consultar/{id?}', 'show')->where('id', '[0-9]+')->name('exhorto.show');
@@ -19,4 +20,8 @@ Route::controller(ArchivoController::class)->group(function () {
 
 Route::controller(MateriaController::class)->group(function () {
     Route::get('materia', 'index')->name('materia.index');
+});
+
+Route::controller(PromocionController::class)->group(function () {
+    Route::post('promocion/registrar', 'save')->name('promocion.save');
 });

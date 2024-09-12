@@ -4,9 +4,8 @@ namespace App\Rules;
 
 use Closure;
 use App\Models\User;
-use Illuminate\Contracts\Validation\ValidationRule;
 use App\Models\ExhortoNacionalModel;
-use Illuminate\Http\Request;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 class ExhortoOrigenIdRule implements ValidationRule
 {
@@ -16,6 +15,7 @@ class ExhortoOrigenIdRule implements ValidationRule
     {
         $this->user = $user;
     }
+
     /**
      * Run the validation rule.
      *
