@@ -6,6 +6,7 @@ use App\Models\PersonaModel;
 use App\Interfaces\IPromocion;
 use Illuminate\Support\Facades\DB;
 use App\Models\Archivo\ExhortoAdjuntoModel_Oracle as ExhortoAdjuntoModel;
+use App\Models\ExhortoNacionalDetalle;
 
 class Promocion implements IPromocion
 {
@@ -34,6 +35,9 @@ class Promocion implements IPromocion
             foreach ($archivos as $archivo) {
                 ExhortoAdjuntoModel::registrarArchivo($archivo, $request->folioSeguimiento);
             }
+
+            //Registrar Detalle
+            ExhortoNacionalDetalle::registrarJSON($request, $request->input('folioSeguimiento'));
             DB::connection('oracle')->commit();
         } catch (\Exception $e) {
             DB::connection('oracle')->rollBack();

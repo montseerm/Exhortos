@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Interfaces\IMessage;
 use App\Interfaces\IArchivo;
-use App\Http\Requests\RecibirArchivoRequest;
 use App\Interfaces\IExhorto;
+
+use App\Http\Requests\RecibirArchivoRequest;
+use App\Http\Requests\RecibirArchivoPromocionRequest;
+
+use App\Models\ExhortoNacionalModel as ExhortoModel;
 
 class ArchivoController extends Controller
 {
@@ -31,9 +35,36 @@ class ArchivoController extends Controller
 
         // Retornar respuesta
         if (!$result['success']) {
-            $this->IMessage->messageFalse('No se puedo agregar el archivo al exhorto', $result['code'], [$result['message']]);
+            $this->IMessage->messageFalse('No se pudo agregar el archivo al exhorto', $result['code'], [$result['message']]);
         } else {
             $this->IMessage->messageTrue('Archivo agregado al exhorto.', [
+                'archivo' => [
+                    'nombreArchivo' => $this->IArchivo->getFileName(),
+                    'tamaño' => $this->IArchivo->getFileSize()
+                ],
+                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen, 'exhorto')
+            ]);
+        }
+
+        return $this->IMessage->response();
+    }
+
+    public function saveArchivoPromocion(RecibirArchivoPromocionRequest $request)
+    {
+        // Recibe el archivo y el id del exhorto nacional
+        $file = $request->file('archivo');
+        $folioSeguimiento = $request->input('folioSeguimiento');
+
+        $idExhortoOrigen = ExhortoModel::where('ID', $folioSeguimiento)->first()->exhorto_origen_id;
+
+        // Guarda el archivo y obtiene el resultado
+        $result = $this->IArchivo->save($file, $idExhortoOrigen, 'promocion');
+
+        // Retornar respuesta
+        if (!$result['success']) {
+            $this->IMessage->messageFalse('No se pudo agregar el archivo a la promoción', $result['code'], [$result['message']]);
+        } else {
+            $this->IMessage->messageTrue('Archivo agregado a la promoción.', [
                 'archivo' => [
                     'nombreArchivo' => $this->IArchivo->getFileName(),
                     'tamaño' => $this->IArchivo->getFileSize()

@@ -79,6 +79,13 @@ class Archivo implements IArchivo
                     new SaveDatabaseOracle($file, $idExhortoOrigen)
                 );
                 break;
+
+            case 'promocion':
+                $saveFile = new SaveContext(
+                    new SaveDatabaseOracle($file, $idExhortoOrigen)
+                );
+                break;
+
             case 'respuesta':
                 $saveFile = new SaveContext(
                     new SaveDatabaseMysql($file, $idExhortoOrigen)

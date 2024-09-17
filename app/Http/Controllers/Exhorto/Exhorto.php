@@ -16,6 +16,7 @@ use App\Http\Controllers\Tools\ExhortoPrepare;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Exhorto\Acuse\AcuseOracle;
 use App\Http\Controllers\Exhorto\Acuse\AcuseMysql;
+use App\Models\ExhortoNacionalDetalle;
 
 
 class Exhorto implements IExhorto
@@ -102,6 +103,9 @@ class Exhorto implements IExhorto
             //Registrar Actualización
             ExhortoModel::actualizarExhorto($request);
 
+            //Registrar Detalle
+            ExhortoNacionalDetalle::registrarJSON($request, $request->input('actualizacionOrigenId'));
+
             DB::connection('oracle')->commit();
 
             return [
@@ -140,6 +144,9 @@ class Exhorto implements IExhorto
             foreach ($archivos as $archivo) {
                 ExhortoAdjuntoModel::registrarArchivo($archivo, $exhortoId);
             }
+
+            //Registrar Detalle
+            ExhortoNacionalDetalle::registrarJSON($request, $exhortoId);
 
             DB::connection('oracle')->commit();
 

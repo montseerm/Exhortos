@@ -22,7 +22,7 @@ class PromocionController extends Controller
         $this->IPromocion->save($request);
 
         $this->IMessage->messageTrue('Promoción recibida.', [
-            'exhortoOrigenId' => "Promoción",
+            'folioOrigenPromocion' => $request->folioOrigenPromocion,
             'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
         ]);
 

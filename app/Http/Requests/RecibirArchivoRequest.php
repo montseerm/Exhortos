@@ -33,7 +33,7 @@ class RecibirArchivoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'exhortoOrigenId' => 'required|',
+            'exhortoOrigenId' => 'required',
             'archivo' => 'required|mimes:pdf|max:2048'
         ];
     }
