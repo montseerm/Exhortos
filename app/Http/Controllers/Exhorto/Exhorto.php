@@ -2,22 +2,30 @@
 
 namespace App\Http\Controllers\Exhorto;
 
-use App\Http\Controllers\Exhorto\Acuse\AcuseContext;
+// Interfaces
 use App\Interfaces\IExhorto;
-use Illuminate\Support\Facades\DB;
+
+// Models
 use App\Models\User;
 use App\Models\PersonaModel;
 use App\Models\Archivo\ExhortoAdjuntoModel_Oracle as ExhortoAdjuntoModel;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
 use App\Models\mysql\ExhortoDiligencia;
 use App\Models\Archivo\ExhortoAdjuntoModel_Mysql;
-use App\Http\Controllers\Tools\NumberFormatter;
-use App\Http\Controllers\Tools\ExhortoPrepare;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Exhorto\Acuse\AcuseOracle;
-use App\Http\Controllers\Exhorto\Acuse\AcuseMysql;
 use App\Models\ExhortoNacionalDetalle;
 
+// Facades
+use Illuminate\Support\Facades\DB;
+
+// Controllers
+use App\Http\Controllers\Exhorto\Acuse\AcuseContext;
+use App\Http\Controllers\Exhorto\Acuse\AcuseOracle;
+use App\Http\Controllers\Exhorto\Acuse\AcuseMysql;
+use App\Http\Controllers\Tools\NumberFormatter;
+use App\Http\Controllers\Tools\ExhortoPrepare;
+
+// Request
+use Illuminate\Http\Request;
 
 class Exhorto implements IExhorto
 {

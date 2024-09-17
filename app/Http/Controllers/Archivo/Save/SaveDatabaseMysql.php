@@ -2,9 +2,19 @@
 
 namespace App\Http\Controllers\Archivo\Save;
 
-use App\Interfaces\ISaveArchivo;
+// Models
 use App\Models\Archivo\ExhortoAdjuntoModel_Mysql as ExhortoAdjuntoModel;
 use App\Models\mysql\ExhortoDiligencia as ExhortoNacionalModel;
+
+// Interfaces
+use App\Interfaces\ISaveArchivo;
+
+// Controllers
+use App\Http\Controllers\Tools\Message;
+
+// Exceptions
+use Illuminate\Http\Exceptions\HttpResponseException;
+
 
 class SaveDatabaseMysql implements ISaveArchivo
 {
@@ -31,6 +41,18 @@ class SaveDatabaseMysql implements ISaveArchivo
         $this->previousFile = ExhortoAdjuntoModel::where('nombre_archivo', $this->requestFile->getClientOriginalName())
             ->where('diligencia_nac_id', $exhortoNacional->id)
             ->first();
+
+        //TODO: Esta validación debe estar en una regla de validación en el request.
+        if ($this->previousFile == null) {
+            $message = new Message();
+            $message->messageFalse(
+                'No se encontró el archivo en la base de datos',
+                400,
+                ['El archivo no existe en la base de datos']
+            );
+
+            throw new HttpResponseException($message->response());
+        }
     }
 
     /**
