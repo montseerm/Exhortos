@@ -55,10 +55,15 @@ class ArchivoController extends Controller
         $file = $request->file('archivo');
         $folioSeguimiento = $request->input('folioSeguimiento');
 
-        $idExhortoOrigen = ExhortoModel::where('ID', $folioSeguimiento)->first()->exhorto_origen_id;
+        $idExhortoOrigen = ExhortoModel::where('ID', $folioSeguimiento)->first();
+
+        if (!$idExhortoOrigen) {
+            $this->IMessage->messageFalse('No se pudo obtener el exhorto origen', 404, ['No se encontró el exhorto origen']);
+            return $this->IMessage->response();
+        }
 
         // Guarda el archivo y obtiene el resultado
-        $result = $this->IArchivo->save($file, $idExhortoOrigen, 'promocion');
+        $result = $this->IArchivo->save($file, $idExhortoOrigen->exhorto_origen_id, 'promocion');
 
         // Retornar respuesta
         if (!$result['success']) {
@@ -69,7 +74,7 @@ class ArchivoController extends Controller
                     'nombreArchivo' => $this->IArchivo->getFileName(),
                     'tamaño' => $this->IArchivo->getFileSize()
                 ],
-                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen, 'exhorto')
+                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen->exhorto_origen_id, 'exhorto')
             ]);
         }
 
