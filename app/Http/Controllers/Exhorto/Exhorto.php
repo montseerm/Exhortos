@@ -91,7 +91,7 @@ class Exhorto implements IExhorto
         ];
     }
 
-    public function showAcuse(int $idExhortoOrigen, $typeAcuse = null): array
+    public function showAcuse($idExhortoOrigen, $typeAcuse = null): array
     {
         switch ($typeAcuse) {
             case 'exhorto':

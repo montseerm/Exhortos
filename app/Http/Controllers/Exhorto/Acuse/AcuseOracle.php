@@ -7,7 +7,7 @@ use App\Models\ExhortoNacionalModel as ExhortoModel;
 
 class AcuseOracle implements IAcuse
 {
-    public function show(int $idExhortoOrigen)
+    public function show($idExhortoOrigen)
     {
         $exhorto = ExhortoModel::where('EXHORTO_ORIGEN_ID', $idExhortoOrigen)->first();
 
