@@ -7,7 +7,7 @@ use App\Models\mysql\ExhortoDiligencia;
 
 class AcuseMysql implements IAcuse
 {
-    public function show(int $idExhortoOrigen)
+    public function show($idExhortoOrigen)
     {
         $exhorto = ExhortoDiligencia::where('exhortoId', $idExhortoOrigen)->first();
 
