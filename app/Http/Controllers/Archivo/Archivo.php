@@ -58,7 +58,7 @@ class Archivo implements IArchivo
     private function setProperties($file)
     {
         $this->setFileName($file->getClientOriginalName());
-        $this->setFileSize($this->sizeToUnit($file->getSize()));
+        $this->setFileSize($file->getSize());
         $this->setFileBinary($file->get());
     }
 
