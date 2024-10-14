@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tools;
 
+use App\Exceptions\customException;
 use PDO;
 use Illuminate\Support\Facades\DB;
 
@@ -40,6 +41,15 @@ class StoreProcedure
         return $this->outValues[$paramName] ?? null;
     }
 
+    private function error($e)
+    {
+        return throw new customException(
+            __('exceptions.storeProcedure', ['name' => $this->storeProcedureName]),
+            500,
+            $e->getMessage()
+        );
+    }
+
     /**
      * Crea la consulta SQL para ejecutar el stored procedure.
      *
@@ -47,7 +57,6 @@ class StoreProcedure
      */
     private function createSqlQuery()
     {
-        // $params = array_merge(array_keys($this->inParams), $this->outParams);
         $params = array_merge(array_keys($this->inParams), array_keys($this->inParamsBlob), $this->outParams);
         $sql = "BEGIN " . $this->storeProcedureName . "(";
         $sql .= implode(', ', array_map(function ($param) {
@@ -90,7 +99,7 @@ class StoreProcedure
 
             return $this->outValues;
         } catch (\Exception $e) {
-            return $e->getMessage();
+            $this->error($e);
         }
     }
 }

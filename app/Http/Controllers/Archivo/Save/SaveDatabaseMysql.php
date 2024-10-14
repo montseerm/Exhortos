@@ -2,79 +2,49 @@
 
 namespace App\Http\Controllers\Archivo\Save;
 
-// Models
-use App\Models\Archivo\ExhortoAdjuntoModel_Mysql as ExhortoAdjuntoModel;
-use App\Models\mysql\ExhortoDiligencia as ExhortoNacionalModel;
-
-// Interfaces
 use App\Interfaces\ISaveArchivo;
-
-// Controllers
-use App\Http\Controllers\Tools\Message;
-
-// Exceptions
-use Illuminate\Http\Exceptions\HttpResponseException;
+use App\Exceptions\customException;
+use App\Models\mysql\ExhortoDiligencia as ExhortoNacionalModel;
 
 
 class SaveDatabaseMysql implements ISaveArchivo
 {
-    protected $requestFile;
+    protected $file;
     protected $idExhortoOrigen;
-    protected $previousFile;
+    protected $responseGestorDocumental;
 
-    public function __construct($requestFile, $idExhortoOrigen)
+    public function __construct($request)
     {
-        $this->requestFile = $requestFile;
-        $this->idExhortoOrigen = $idExhortoOrigen;
-        $this->previousFile = null;
+        $this->file = $request->file('archivo');
+        $this->idExhortoOrigen = $request->input('exhortoOrigenId'); //ID Exhorto Origen -> exhorto_origen_id
+        $this->responseGestorDocumental = null;
     }
 
     /**
-     * Retrieves the previous file from the database.
+     * Set the response from the document manager.
      *
+     * @param array $responseGestorDocumental
      * @return void
      */
-    private function previousFile(): void
+    public function setResponseGestorDocumental($responseGestorDocumental)
     {
-        $exhortoNacional = ExhortoNacionalModel::where('exhortoId', $this->idExhortoOrigen)->first();
-
-        //TODO: Esta validación debe estar en una regla de validación en el request.
-        if ($exhortoNacional == null) {
-            $message = new Message();
-            $message->messageFalse(
-                'No se encontró el exhorto en la base de datos',
-                400,
-                ['El exhorto no existe en la base de datos']
-            );
-
-            throw new HttpResponseException($message->response());
-        }
-
-        $this->previousFile = ExhortoAdjuntoModel::where('nombre_archivo', $this->requestFile->getClientOriginalName())
-            ->where('diligencia_nac_id', $exhortoNacional->id)
-            ->first();
-
-        //TODO: Esta validación debe estar en una regla de validación en el request.
-        if ($this->previousFile == null) {
-            $message = new Message();
-            $message->messageFalse(
-                'No se encontró el archivo en la base de datos',
-                400,
-                ['El archivo no existe en la base de datos']
-            );
-
-            throw new HttpResponseException($message->response());
-        }
+        $this->responseGestorDocumental = $responseGestorDocumental;
     }
 
     /**
-     * Prepare the file for saving to the database.
+     * Validates the file and the response from the document manager.
      *
      * @return void
      */
-    private function prepare(): void
+    private function validate(): void
     {
-        $this->previousFile->archivo = base64_encode($this->requestFile->get());
+        if (!$this->responseGestorDocumental) {
+            throw new customException(__('exceptions.responseGestorDocumental'), 400);
+        }
+
+        if (!$this->file) {
+            throw new customException(__('exceptions.file'), 400);
+        }
     }
 
     /**
@@ -84,15 +54,20 @@ class SaveDatabaseMysql implements ISaveArchivo
      */
     public function save(): bool
     {
-        $this->previousFile();
-        $this->prepare();
+        $this->validate();
 
-        //Guarda el archivo en la base de datos
-        try {
-            $this->previousFile->save();
-            return true;
-        } catch (\Exception $e) {
-            return false;
-        }
+        $exhortoNacional = ExhortoNacionalModel::where('exhortoId', $this->idExhortoOrigen)->firstOr(function () {
+            throw new customException(__('exceptions.exhortoOrigen'), 400, "idExhortoOrigen: $this->idExhortoOrigen");
+        });
+
+        $archivo = $exhortoNacional->archivos()->where('nombre_archivo', $this->file->getClientOriginalName())->firstOr(function () {
+            throw new customException(__('exceptions.previousFile'), 400, "nombreArchivo: {$this->file->getClientOriginalName()}");
+        });
+
+        $archivo->idGlobal = $this->responseGestorDocumental['id'];
+        $archivo->url = $this->responseGestorDocumental['url'];
+        $archivo->save();
+
+        return true;
     }
 }

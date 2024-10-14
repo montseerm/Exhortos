@@ -7,9 +7,27 @@ use App\Models\ExhortoNacionalModel as ExhortoModel;
 
 class AcuseOracle implements IAcuse
 {
-    public function show($idExhortoOrigen)
+    private $exhortoOrigenId;
+    private $folioSeguimiento;
+
+    public function __construct($request)
     {
-        $exhorto = ExhortoModel::where('EXHORTO_ORIGEN_ID', $idExhortoOrigen)->first();
+        $this->exhortoOrigenId = $request->input('exhortoOrigenId');
+        $this->folioSeguimiento = $request->input('folioSeguimiento');
+    }
+
+    /**
+     * Display the details of an exhorto, either by exhortoOrigenId or folioSeguimiento.
+     * 
+     * @return array An associative array containing the details of the exhorto.
+     */
+    public function show()
+    {
+        if ($this->exhortoOrigenId) {
+            $exhorto = ExhortoModel::where('EXHORTO_ORIGEN_ID', $this->exhortoOrigenId)->first();
+        } else {
+            $exhorto = ExhortoModel::find($this->folioSeguimiento);
+        }
 
         return [
             'exhortoOrigenId' => $exhorto->exhorto_origen_id,

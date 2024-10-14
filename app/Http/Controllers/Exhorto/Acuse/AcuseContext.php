@@ -24,8 +24,8 @@ class AcuseContext
      * @param int $idExhortoOrigen The ID of the exhorto.
      * @return mixed The result of the show operation.
      */
-    public function show($idExhortoOrigen)
+    public function show()
     {
-        return $this->strategy->show($idExhortoOrigen);
+        return $this->strategy->show();
     }
 }

@@ -30,22 +30,24 @@ class ExhortoAdjuntoModel_Oracle extends Model
     {
         $storeProcedure = new StoreProcedure('OPC.SP_INSERT_ARCHIVO');
 
-        $storeProcedure->addInParam('P_EXHORTO_NAC_ID', $exhortoId);
-        $storeProcedure->addInParam('P_NOMBRE_ARCHIVO', $archivo['nombreArchivo']);
-        $storeProcedure->addInParam('P_TIPO', $archivo['tipoDocumento']);
+        $storeProcedure->addInParam('p_exhorto_nac_id', $exhortoId);
+        $storeProcedure->addInParam('p_nombre_archivo', $archivo['nombreArchivo']);
+        $storeProcedure->addInParam('p_tipo', $archivo['tipoDocumento']);
+        $storeProcedure->addInParam('p_idglobal', null);
+        $storeProcedure->addInParam('p_url', null);
 
         $storeProcedure->execute();
     }
 
-
-    public static function actualizarArchivo($previousFile)
+    public static function actualizarArchivo($previousFile, $responseGestorDocumental)
     {
         $storeProcedure = new StoreProcedure('OPC.SP_INSERT_ARCHIVO');
 
-        $storeProcedure->addInParam('P_EXHORTO_NAC_ID', $previousFile->exhorto_nac_id);
-        $storeProcedure->addInParam('P_NOMBRE_ARCHIVO', $previousFile->nombre_archivo);
-        $storeProcedure->addInParam('P_TIPO', $previousFile->tipo);
-        $storeProcedure->addInParamBlob('P_ARCHIVO', base64_encode($previousFile->archivo));
+        $storeProcedure->addInParam('p_exhorto_nac_id', $previousFile->exhorto_nac_id);
+        $storeProcedure->addInParam('p_nombre_archivo', $previousFile->nombre_archivo);
+        $storeProcedure->addInParam('p_tipo', $previousFile->tipo);
+        $storeProcedure->addInParam('p_idglobal', $responseGestorDocumental['id']);
+        $storeProcedure->addInParam('p_url', $responseGestorDocumental['url']);
 
         $storeProcedure->execute();
     }

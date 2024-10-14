@@ -2,33 +2,54 @@
 
 namespace App\Http\Controllers\Archivo\Save;
 
-// Models
+use App\Interfaces\ISaveArchivo;
+use Illuminate\Support\Facades\DB;
+use App\Exceptions\customException;
 use App\Models\ExhortoNacionalModel;
 use App\Models\Archivo\ExhortoAdjuntoModel_Oracle as ExhortoAdjuntoModel;
 
-// Interfaces
-use App\Interfaces\ISaveArchivo;
-
-// Controllers
-use App\Http\Controllers\Tools\Message;
-
-// Facades
-use Illuminate\Support\Facades\DB;
-
-// Exceptions
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 class SaveDatabaseOracle implements ISaveArchivo
 {
-    protected $requestFile;
+    protected $file;
     protected $idExhortoOrigen;
+    protected $folioSeguimiento;
     protected $previousFile;
+    protected $responseGestorDocumental;
 
-    public function __construct($requestFile, $idExhortoOrigen)
+    public function __construct($request)
     {
-        $this->requestFile = $requestFile;
-        $this->idExhortoOrigen = $idExhortoOrigen;
+        $this->file = $request->file('archivo');
+        $this->idExhortoOrigen = $request->input('exhortoOrigenId'); //ID Exhorto Origen -> exhorto_origen_id
+        $this->folioSeguimiento = $request->input('folioSeguimiento'); //ID Exhorto Nacional
         $this->previousFile = null;
+        $this->responseGestorDocumental = null;
+    }
+
+    /**
+     * Set the response from the document manager.
+     *
+     * @param array $responseGestorDocumental
+     * @return void
+     */
+    public function setResponseGestorDocumental($responseGestorDocumental)
+    {
+        $this->responseGestorDocumental = $responseGestorDocumental;
+    }
+
+    /**
+     * Validates the file and the response from the document manager.
+     *
+     * @return void
+     */
+    private function validate(): void
+    {
+        if (!$this->responseGestorDocumental) {
+            throw new customException(__('exceptions.responseGestorDocumental'), 400);
+        }
+
+        if (!$this->file) {
+            throw new customException(__('exceptions.file'), 400);
+        }
     }
 
     /**
@@ -38,23 +59,18 @@ class SaveDatabaseOracle implements ISaveArchivo
      */
     private function previousFile(): void
     {
-        $exhortoNacional = ExhortoNacionalModel::where('EXHORTO_ORIGEN_ID', $this->idExhortoOrigen)->first();
-
-        $this->previousFile = ExhortoAdjuntoModel::where('NOMBRE_ARCHIVO', $this->requestFile->getClientOriginalName())
-            ->where('EXHORTO_NAC_ID', $exhortoNacional->id)
-            ->first();
-
-        //TODO: Esta validación debe estar en una regla de validación en el request.
-        if ($this->previousFile == null) {
-            $message = new Message();
-            $message->messageFalse(
-                'No se encontró el archivo en la base de datos',
-                400,
-                ['El archivo no existe en la base de datos']
-            );
-
-            throw new HttpResponseException($message->response());
+        if ($this->idExhortoOrigen) {
+            $this->folioSeguimiento = ExhortoNacionalModel::select('ID')->where('EXHORTO_ORIGEN_ID', $this->idExhortoOrigen)->firstOr(function () {
+                throw new customException(__('exceptions.exhortoOrigen'), 400, "idExhortoOrigen: $this->idExhortoOrigen");
+            })->id;
         }
+
+        $this->previousFile = ExhortoAdjuntoModel::select('ID', 'NOMBRE_ARCHIVO', 'EXHORTO_NAC_ID', 'TIPO')
+            ->where('NOMBRE_ARCHIVO', $this->file->getClientOriginalName())
+            ->where('EXHORTO_NAC_ID', $this->folioSeguimiento)
+            ->firstOr(function () {
+                throw new customException(__('exceptions.previousFile'), 400, "nombreArchivo: {$this->file->getClientOriginalName()}");
+            });
     }
 
     /**
@@ -64,7 +80,6 @@ class SaveDatabaseOracle implements ISaveArchivo
      */
     private function prepare(): void
     {
-        $this->previousFile->archivo = $this->requestFile->get();
         $this->previousFile->tipo = $this->previousFile->TypeDocumentToId($this->previousFile->tipo);
     }
 
@@ -75,6 +90,7 @@ class SaveDatabaseOracle implements ISaveArchivo
      */
     public function save(): bool
     {
+        $this->validate();
         $this->previousFile();
         $this->prepare();
 
@@ -82,13 +98,16 @@ class SaveDatabaseOracle implements ISaveArchivo
         try {
             DB::connection('oracle')->beginTransaction();
 
-            ExhortoAdjuntoModel::actualizarArchivo($this->previousFile);
+            ExhortoAdjuntoModel::actualizarArchivo($this->previousFile, $this->responseGestorDocumental);
 
             DB::connection('oracle')->commit();
 
             return true;
-        } catch (\Exception $e) {
-            DB::connection('oracle')->rollBack();
+        } catch (customException  $e) {
+            DB::connection('oracle')->rollback();
+
+            throw new customException($e->getMessage(), 500, "", $e->getErrors());
+
             return false;
         }
     }

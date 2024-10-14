@@ -91,16 +91,11 @@ class Exhorto implements IExhorto
         ];
     }
 
-    public function showAcuse($idExhortoOrigen, $typeAcuse = null): array
+    public function showAcuse($strategy): array
     {
-        switch ($typeAcuse) {
-            case 'exhorto':
-                $acuse = new AcuseContext(new AcuseOracle());
-                return $acuse->show($idExhortoOrigen);
-            case 'respuesta':
-                $acuse = new AcuseContext(new AcuseMysql());
-                return $acuse->show($idExhortoOrigen);
-        }
+        $acuse = new AcuseContext($strategy);
+
+        return $acuse->show();
     }
 
     public function update($request)

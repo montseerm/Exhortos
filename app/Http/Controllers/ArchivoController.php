@@ -9,7 +9,10 @@ use App\Interfaces\IExhorto;
 use App\Http\Requests\RecibirArchivoRequest;
 use App\Http\Requests\RecibirArchivoPromocionRequest;
 
-use App\Models\ExhortoNacionalModel as ExhortoModel;
+use App\Http\Controllers\Archivo\Save\SaveDatabaseOracle;
+use App\Http\Controllers\Archivo\Save\SaveDatabaseMysql;
+use App\Http\Controllers\Exhorto\Acuse\AcuseMysql;
+use App\Http\Controllers\Exhorto\Acuse\AcuseOracle;
 
 class ArchivoController extends Controller
 {
@@ -26,82 +29,51 @@ class ArchivoController extends Controller
 
     public function saveArchivoExhorto(RecibirArchivoRequest $request)
     {
-        // Recibe el archivo y el id del exhorto nacional
-        $file = $request->file('archivo');
-        $idExhortoOrigen = $request->input('exhortoOrigenId');
+        // Guarda el archivo.
+        $this->IArchivo->save($request->file('archivo'), new SaveDatabaseOracle($request));
 
-        // Guarda el archivo y obtiene el resultado
-        $result = $this->IArchivo->save($file, $idExhortoOrigen, 'exhorto');
-
-        // Retornar respuesta
-        if (!$result['success']) {
-            $this->IMessage->messageFalse('No se pudo agregar el archivo al exhorto', $result['code'], [$result['message']]);
-        } else {
-            $this->IMessage->messageTrue('Archivo agregado al exhorto.', [
-                'archivo' => [
-                    'nombreArchivo' => $this->IArchivo->getFileName(),
-                    'tamaño' => $this->IArchivo->getFileSize()
-                ],
-                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen, 'exhorto')
-            ]);
-        }
+        // Retornar respuesta.
+        $this->IMessage->messageTrue('Archivo agregado al exhorto.', [
+            'archivo' => [
+                'nombreArchivo' => $this->IArchivo->getFileName(),
+                'tamaño' => $this->IArchivo->getFileSize()
+            ],
+            'acuse' => $this->IExhorto->showAcuse(new AcuseOracle($request))
+        ]);
 
         return $this->IMessage->response();
     }
 
     public function saveArchivoPromocion(RecibirArchivoPromocionRequest $request)
     {
-        // Recibe el archivo y el id del exhorto nacional
-        $file = $request->file('archivo');
-        $folioSeguimiento = $request->input('folioSeguimiento');
-
-        $idExhortoOrigen = ExhortoModel::where('ID', $folioSeguimiento)->first();
-
-        if (!$idExhortoOrigen) {
-            $this->IMessage->messageFalse('No se pudo obtener el exhorto origen', 404, ['No se encontró el exhorto origen']);
-            return $this->IMessage->response();
-        }
-
-        // Guarda el archivo y obtiene el resultado
-        $result = $this->IArchivo->save($file, $idExhortoOrigen->exhorto_origen_id, 'promocion');
+        // Guarda el archivo
+        $this->IArchivo->save($request->file('archivo'), new SaveDatabaseOracle($request));
 
         // Retornar respuesta
-        if (!$result['success']) {
-            $this->IMessage->messageFalse('No se pudo agregar el archivo a la promoción', $result['code'], [$result['message']]);
-        } else {
-            $this->IMessage->messageTrue('Archivo agregado a la promoción.', [
-                'archivo' => [
-                    'nombreArchivo' => $this->IArchivo->getFileName(),
-                    'tamaño' => $this->IArchivo->getFileSize()
-                ],
-                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen->exhorto_origen_id, 'exhorto')
-            ]);
-        }
+        $this->IMessage->messageTrue('Archivo agregado a la promoción.', [
+            'archivo' => [
+                'nombreArchivo' => $this->IArchivo->getFileName(),
+                'tamaño' => $this->IArchivo->getFileSize()
+            ],
+            'acuse' => $this->IExhorto->showAcuse(new AcuseOracle($request))
+        ]);
 
         return $this->IMessage->response();
     }
 
     public function saveArchivoRespuesta(RecibirArchivoRequest $request)
     {
-        // Recibe el archivo y el id del exhorto nacional
-        $file = $request->file('archivo');
-        $idExhortoOrigen = $request->input('exhortoOrigenId');
-
-        // Guarda el archivo y obtiene el resultado
-        $result = $this->IArchivo->save($file, $idExhortoOrigen, 'respuesta');
+        // Guarda el archivo
+        $this->IArchivo->save($request->file('archivo'), new SaveDatabaseMysql($request));
 
         // Retornar respuesta
-        if (!$result['success']) {
-            $this->IMessage->messageFalse('No se puedo agregar el archivo a la respuesta', $result['code'], [$result['message']]);
-        } else {
-            $this->IMessage->messageTrue('Archivo agregado a la respuesta', [
-                'archivo' => [
-                    'nombreArchivo' => $this->IArchivo->getFileName(),
-                    'tamaño' => $this->IArchivo->getFileSize()
-                ],
-                'acuse' => $this->IExhorto->showAcuse($idExhortoOrigen, 'respuesta')
-            ]);
-        }
+        $this->IMessage->messageTrue('Archivo agregado a la respuesta', [
+            'archivo' => [
+                'nombreArchivo' => $this->IArchivo->getFileName(),
+                'tamaño' => $this->IArchivo->getFileSize()
+            ],
+            'acuse' => $this->IExhorto->showAcuse(new AcuseMysql($request))
+        ]);
 
         return $this->IMessage->response();
     }

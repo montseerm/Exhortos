@@ -16,15 +16,14 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('diligencia_nac_id');
             $table->string('nombre_archivo', 50);
-            $table->binary('archivo')->nullable();
+            $table->string('idGlobal', 12)->nullable();
+            $table->string('url', 255)->nullable();
             $table->string('tipo', 3);
             $table->boolean('estado')->default(1);
             $table->timestamps();
 
             $table->foreign('diligencia_nac_id')->references('id')->on('exhorto_diligencia')->onDelete('cascade');
         });
-
-        DB::statement('ALTER TABLE `archivo_diligencia` MODIFY `archivo` LONGBLOB');
     }
 
     /**

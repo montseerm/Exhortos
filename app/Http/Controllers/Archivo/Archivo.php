@@ -3,25 +3,14 @@
 namespace App\Http\Controllers\Archivo;
 
 use App\Interfaces\IArchivo;
-use App\Models\User;
-use App\Models\ExhortoAdjuntoModel;
-use App\Models\ExhortoNacionalModel as ExhortoModel;
+use App\Http\Controllers\Tools\GestorDocumental;
 use App\Http\Controllers\Archivo\Save\SaveContext;
-use App\Http\Controllers\Archivo\Save\SaveDatabaseMysql;
-use App\Http\Controllers\Archivo\Save\SaveDatabaseOracle;
-use Illuminate\Http\Request;
 
 class Archivo implements IArchivo
 {
     private $fileName;
     private $fileSize;
     private $fileBinary;
-    private $user;
-
-    public function __construct(Request $request)
-    {
-        $this->user = User::where('token', $request->header('X-API-Key'))->first();
-    }
 
     public function setFileName($fileName)
     {
@@ -66,50 +55,33 @@ class Archivo implements IArchivo
         return round($size, $precision) . " {$units[$unitIndex]}";
     }
 
-    public function save($file, $idExhortoOrigen = null, $typeSave = null)
+    private function setProperties($file)
     {
-        // Establece la información del archivo
         $this->setFileName($file->getClientOriginalName());
         $this->setFileSize($this->sizeToUnit($file->getSize()));
         $this->setFileBinary($file->get());
+    }
 
-        switch ($typeSave) {
-            case 'exhorto':
-                $saveFile = new SaveContext(
-                    new SaveDatabaseOracle($file, $idExhortoOrigen)
-                );
-                break;
+    private function saveGestorDocumental($file)
+    {
+        $gestorDocumental = new GestorDocumental($file);
+        $gestorDocumental->setAreaTsjcdmx('EXHORTOS');
+        $gestorDocumental->setIdDatoadicional(10);
 
-            case 'promocion':
-                $saveFile = new SaveContext(
-                    new SaveDatabaseOracle($file, $idExhortoOrigen)
-                );
-                break;
+        return $gestorDocumental->send();
+    }
 
-            case 'respuesta':
-                $saveFile = new SaveContext(
-                    new SaveDatabaseMysql($file, $idExhortoOrigen)
-                );
-                break;
-            default:
-                return [
-                    'success' => false,
-                    'code' => 400,
-                    'message' => 'Tipo de guardado no válido'
-                ];
-        }
+    public function save($file, $strategy)
+    {
+        // Establece la información del archivo
+        $this->setProperties($file);
 
-        if (!$saveFile->save()) {
-            return [
-                'success' => false,
-                'code' => 500,
-                'message' => 'Ocurrió un error al intentar guardar el archivo en la base de datos'
-            ];
-        }
+        // Guarda el archivo en el gestor documental
+        $response = $this->saveGestorDocumental($file);
 
-        return [
-            'success' => true,
-            'message' => 'Archivo guardado'
-        ];
+        // Guarda el archivo en la base de datos
+        $saveFile = new SaveContext($strategy);
+        $saveFile->setResponseGestorDocumental($response);
+        $saveFile->save();
     }
 }

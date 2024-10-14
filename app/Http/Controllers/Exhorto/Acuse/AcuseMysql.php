@@ -7,12 +7,24 @@ use App\Models\mysql\ExhortoDiligencia;
 
 class AcuseMysql implements IAcuse
 {
-    public function show($idExhortoOrigen)
+    private $exhortoOrigenId;
+
+    public function __construct($request)
     {
-        $exhorto = ExhortoDiligencia::where('exhortoId', $idExhortoOrigen)->first();
+        $this->exhortoOrigenId = $request->input('exhortoOrigenId');
+    }
+
+    /**
+     * Display the details of an exhorto.
+     * 
+     * @return array An associative array containing the details of the exhorto.
+     */
+    public function show()
+    {
+        $exhorto = ExhortoDiligencia::where('exhortoId', $this->exhortoOrigenId)->first();
 
         return [
-            'exhortoOrigenId' => $idExhortoOrigen,
+            'exhortoOrigenId' => $exhorto->exhortoOrigenId,
             'folioSeguimiento' => $exhorto->id,
             'fechaHoraRecepcion' => $exhorto->created_at->format('Y-m-d H:i:s'),
             'municipioAreaRecibeId' => $exhorto->municipioTurnadoId,

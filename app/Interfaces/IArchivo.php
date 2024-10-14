@@ -10,5 +10,5 @@ interface IArchivo
     public function getFileSize();
     public function setFileBinary($fileBinary);
     public function getFileBinary();
-    public function save($file, $exhortoId = null);
+    public function save($file, $strategy);
 }

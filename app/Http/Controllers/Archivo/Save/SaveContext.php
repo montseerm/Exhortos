@@ -18,6 +18,11 @@ class SaveContext
         $this->strategy = $strategy;
     }
 
+    public function setResponseGestorDocumental($responseGestorDocumental)
+    {
+        $this->strategy->setResponseGestorDocumental($responseGestorDocumental);
+    }
+
     /**
      * Saves the context using the specified strategy.
      *

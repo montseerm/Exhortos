@@ -4,5 +4,5 @@ namespace App\Interfaces;
 
 interface IAcuse
 {
-    public function show(int $idExhortoOrigen);
+    public function show();
 }
