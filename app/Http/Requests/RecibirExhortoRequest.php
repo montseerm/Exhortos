@@ -68,7 +68,7 @@ class RecibirExhortoRequest extends FormRequest
             'fechaOrigen' => 'nullable|date_format:Y-m-d H:i:s',
             'observaciones' => 'nullable|string|max:500',
             'archivos' => 'required|array',
-            'archivos.*.nombreArchivo' => 'required|string',
+            'archivos.*.nombreArchivo' => 'required|string|max:90',
             'archivos.*.hashSha1' => 'string|size:40',
             'archivos.*.hashSha256' => 'string|size:64',
             'archivos.*.tipoDocumento' => 'required|integer|in:1,2,3',
