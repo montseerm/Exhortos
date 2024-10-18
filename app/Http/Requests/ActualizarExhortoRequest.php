@@ -2,26 +2,18 @@
 
 namespace App\Http\Requests;
 
-use App\Interfaces\IMessage;
 
 use App\Rules\ActualizacionOrigeniIdRule;
 
 use App\Models\User;
 use App\Models\ExhortoNacionalModel as ExhortoModel;
 
+use App\Exceptions\customException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Auth\Access\AuthorizationException;
 
 class ActualizarExhortoRequest extends FormRequest
 {
-    private IMessage $iMessage;
-
-    public function __construct(IMessage $iMessage)
-    {
-        $this->iMessage = $iMessage;
-    }
 
     /**
      * Determine if the user is authorized to make this request.
@@ -42,17 +34,11 @@ class ActualizarExhortoRequest extends FormRequest
      * Sends a JSON response with a 403 status code and a custom error message
      * when the user is not authorized to update the record.
      * 
-     * @throws \Illuminate\Http\Exceptions\HttpResponseException
+     * @throws \App\Exceptions\customException
      */
     protected function failedAuthorization()
     {
-        $this->iMessage->messageFalse(
-            'Error de autorización',
-            403,
-            ['No tienes permisos para actualizar este exhorto.']
-        );
-
-        throw new HttpResponseException($this->iMessage->response());
+        throw new customException(__('exceptions.exhorto403'), 403);
     }
 
     /**
@@ -81,12 +67,6 @@ class ActualizarExhortoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $this->iMessage->messageFalse(
-            'Error de validación en los datos enviados',
-            400,
-            $validator->errors()->all()
-        );
-
-        throw new HttpResponseException($this->iMessage->response());
+        throw new customException(__('exceptions.exhorto400'), 400, $validator->errors()->all());
     }
 }

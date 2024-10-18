@@ -23,11 +23,7 @@ class ExhortoController extends Controller
     {
         $exhorto = $this->IExhorto->show($id);
 
-        if (!$exhorto['success']) {
-            $this->IMessage->messageFalse($exhorto['message'], $exhorto['code']);
-        } else {
-            $this->IMessage->messageTrue($exhorto['message'], $exhorto['data']);
-        }
+        $this->IMessage->messageTrue("Exhorto: $id", $exhorto);
 
         return $this->IMessage->response();
     }
@@ -36,11 +32,7 @@ class ExhortoController extends Controller
     {
         $exhorto = $this->IExhorto->update($request);
 
-        if (!$exhorto['success']) {
-            $this->IMessage->messageFalse($exhorto['message'], $exhorto['code'], $exhorto['error']);
-        } else {
-            $this->IMessage->messageTrue($exhorto['message'], $exhorto['data']);
-        }
+        $this->IMessage->messageTrue("Exhorto Actualizado", $exhorto);
 
         return $this->IMessage->response();
     }

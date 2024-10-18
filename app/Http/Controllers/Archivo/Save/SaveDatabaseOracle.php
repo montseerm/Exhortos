@@ -61,7 +61,7 @@ class SaveDatabaseOracle implements ISaveArchivo
     {
         if ($this->idExhortoOrigen) {
             $this->folioSeguimiento = ExhortoNacionalModel::select('ID')->where('EXHORTO_ORIGEN_ID', $this->idExhortoOrigen)->firstOr(function () {
-                throw new customException(__('exceptions.exhortoOrigen'), 400, "idExhortoOrigen: $this->idExhortoOrigen");
+                throw new customException(__('exceptions.exhorto404'), 404, "idExhortoOrigen: $this->idExhortoOrigen");
             })->id;
         }
 
@@ -69,7 +69,7 @@ class SaveDatabaseOracle implements ISaveArchivo
             ->where('NOMBRE_ARCHIVO', $this->file->getClientOriginalName())
             ->where('EXHORTO_NAC_ID', $this->folioSeguimiento)
             ->firstOr(function () {
-                throw new customException(__('exceptions.previousFile'), 400, "nombreArchivo: {$this->file->getClientOriginalName()}");
+                throw new customException(__('exceptions.archivo404'), 400, "nombreArchivo: {$this->file->getClientOriginalName()}");
             });
     }
 

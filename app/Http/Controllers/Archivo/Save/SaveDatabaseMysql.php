@@ -57,11 +57,11 @@ class SaveDatabaseMysql implements ISaveArchivo
         $this->validate();
 
         $exhortoNacional = ExhortoNacionalModel::where('exhortoId', $this->idExhortoOrigen)->firstOr(function () {
-            throw new customException(__('exceptions.exhortoOrigen'), 400, "idExhortoOrigen: $this->idExhortoOrigen");
+            throw new customException(__('exceptions.exhorto404'), 404, "idExhortoOrigen: $this->idExhortoOrigen");
         });
 
         $archivo = $exhortoNacional->archivos()->where('nombre_archivo', $this->file->getClientOriginalName())->firstOr(function () {
-            throw new customException(__('exceptions.previousFile'), 400, "nombreArchivo: {$this->file->getClientOriginalName()}");
+            throw new customException(__('exceptions.archivo404'), 400, "nombreArchivo: {$this->file->getClientOriginalName()}");
         });
 
         $archivo->idGlobal = $this->responseGestorDocumental['id'];

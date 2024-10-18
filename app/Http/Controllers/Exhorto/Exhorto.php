@@ -19,13 +19,14 @@ use Illuminate\Support\Facades\DB;
 
 // Controllers
 use App\Http\Controllers\Exhorto\Acuse\AcuseContext;
-use App\Http\Controllers\Exhorto\Acuse\AcuseOracle;
-use App\Http\Controllers\Exhorto\Acuse\AcuseMysql;
 use App\Http\Controllers\Tools\NumberFormatter;
 use App\Http\Controllers\Tools\ExhortoPrepare;
 
 // Request
 use Illuminate\Http\Request;
+
+//Exception
+use App\Exceptions\customException;
 
 class Exhorto implements IExhorto
 {
@@ -38,15 +39,9 @@ class Exhorto implements IExhorto
 
     public function show(int $id = null): array
     {
-        $exhorto = ExhortoModel::find($id);
-
-        if ($this->user->cannot('view', $exhorto)) {
-            return [
-                'success' => false,
-                'message' => 'No tienes permisos para ver este exhorto.',
-                'code' => 401,
-            ];
-        }
+        $exhorto = ExhortoModel::where('ID', $id)->where('SYS_INS_USER', $this->user->id)->firstOr(function () {
+            throw new customException(__('exceptions.exhorto404'), 404);
+        });
 
         $estadoOrigenId = NumberFormatter::textToNumber($exhorto->entidad_procedencia);
         $juzgadoOrigenId = ExhortoPrepare::juzgadoProcedencia($exhorto->juzgado_procedencia)['id'];
@@ -55,39 +50,34 @@ class Exhorto implements IExhorto
         $archivos = ExhortoPrepare::archivos($exhorto->exhortosAdjuntos);
 
         return [
-            'success' => true,
-            'code' => 200,
-            'message' => 'Exhorto encontrado.',
-            'data' => [
-                'exhortoOrigenId' => $exhorto->exhorto_origen_id,
-                'folioSeguimiento' => $exhorto->id,
-                'estadoDestinoId' => $exhorto->entidad_destino,
-                'estadoDestinoNombre' => $exhorto->entidadFederativaDestino->descripcion,
-                'municipioDestinoId' => $exhorto->municipio_destino,
-                'municipioDestinoNombre' => "",
-                'materiaClave' => $exhorto->materia_procedencia,
-                'materiaNombre' => $exhorto?->materia?->nombre,
-                'estadoOrigenId' => $estadoOrigenId,
-                'estadoOrigenNombre' => $exhorto->entidadFederativaOrigen->descripcion,
-                'municipioOrigenId' => $exhorto->municipio_procedencia,
-                'municipioOrigenNombre' => "",
-                'juzgadoOrigenId' => $juzgadoOrigenId,
-                'juzgadoOrigenNombre' => $juzgadoOrigenNombre,
-                'numeroExpedienteOrigen' => $exhorto->expediente_procedencia,
-                'numeroOficioOrigen' => $exhorto->oficio,
-                'tipoJuicioAsuntoDelitos' => $exhorto->juicio_procedencia,
-                'juezExhortante' => $exhorto->juez_exhortante,
-                'partes' => $partes,
-                'fojas' => $exhorto->fojas,
-                'diasResponder' => $exhorto->dias_responder,
-                'fechaOrigen' => $exhorto->fecha_origen,
-                'observaciones' => $exhorto->observaciones,
-                'archivos' => $archivos,
-                'fechaHoraRecepcion' => $exhorto->sys_ins_time,
-                'areaTurnadoId' => $exhorto->expediente?->juicio_id,
-                'areaTurnadoNombre' => $exhorto->expediente?->juzgado->descripcion,
-                'numeroExhorto' => "{$exhorto->expediente?->num_expediente}/{$exhorto->expediente?->anyo_expediente}",
-            ],
+            'exhortoOrigenId' => $exhorto->exhorto_origen_id,
+            'folioSeguimiento' => $exhorto->id,
+            'estadoDestinoId' => $exhorto->entidad_destino,
+            'estadoDestinoNombre' => $exhorto->entidadFederativaDestino->descripcion,
+            'municipioDestinoId' => $exhorto->municipio_destino,
+            'municipioDestinoNombre' => "",
+            'materiaClave' => $exhorto->materia_procedencia,
+            'materiaNombre' => $exhorto?->materia?->nombre,
+            'estadoOrigenId' => $estadoOrigenId,
+            'estadoOrigenNombre' => $exhorto->entidadFederativaOrigen->descripcion,
+            'municipioOrigenId' => $exhorto->municipio_procedencia,
+            'municipioOrigenNombre' => "",
+            'juzgadoOrigenId' => $juzgadoOrigenId,
+            'juzgadoOrigenNombre' => $juzgadoOrigenNombre,
+            'numeroExpedienteOrigen' => $exhorto->expediente_procedencia,
+            'numeroOficioOrigen' => $exhorto->oficio,
+            'tipoJuicioAsuntoDelitos' => $exhorto->juicio_procedencia,
+            'juezExhortante' => $exhorto->juez_exhortante,
+            'partes' => $partes,
+            'fojas' => $exhorto->fojas,
+            'diasResponder' => $exhorto->dias_responder,
+            'fechaOrigen' => $exhorto->fecha_origen,
+            'observaciones' => $exhorto->observaciones,
+            'archivos' => $archivos,
+            'fechaHoraRecepcion' => $exhorto->sys_ins_time,
+            'areaTurnadoId' => $exhorto->expediente?->juicio_id,
+            'areaTurnadoNombre' => $exhorto->expediente?->juzgado->descripcion,
+            'numeroExhorto' => "{$exhorto->expediente?->num_expediente}/{$exhorto->expediente?->anyo_expediente}",
         ];
     }
 
@@ -112,17 +102,13 @@ class Exhorto implements IExhorto
             DB::connection('oracle')->commit();
 
             return [
-                'success' => true,
-                'message' => 'Exhorto actualizado.',
-                'data' => [
-                    'exhortoId' => $request->input('exhortoId'),
-                    'actualizacionOrigenId' => $request->input('actualizacionOrigenId'),
-                    'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
-                ],
+                'exhortoId' => $request->input('exhortoId'),
+                'actualizacionOrigenId' => $request->input('actualizacionOrigenId'),
+                'fechaHora' => now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s')
             ];
         } catch (\Exception $e) {
             DB::connection('oracle')->rollBack();
-            throw new \Exception("Error al guardar los datos: " . $e->getMessage());
+            throw new customException(__('exceptions.exhortoUpdate'), 500, $e->getMessage());
         }
     }
 
@@ -135,11 +121,9 @@ class Exhorto implements IExhorto
             $exhortoId = ExhortoModel::registrarExhorto($request, $this->user->id);
 
             //Registrar Personas
-            $personas = $request->input('partes');
-            if ($personas) {
-                foreach ($personas as $persona) {
-                    PersonaModel::registrarPersona($persona, $exhortoId);
-                }
+            $personas = $request->input('partes') ? $request->input('partes') : [];
+            foreach ($personas as $persona) {
+                PersonaModel::registrarPersona($persona, $exhortoId);
             }
 
             //Registrar Archivos
@@ -156,7 +140,7 @@ class Exhorto implements IExhorto
             return $exhortoId;
         } catch (\Exception $e) {
             DB::connection('oracle')->rollBack();
-            throw new \Exception("Error al guardar los datos: " . $e->getMessage());
+            throw new customException(__('exceptions.exhortoSave'), 500, $e->getMessage());
         }
     }
 

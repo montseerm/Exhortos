@@ -15,11 +15,15 @@ class customException extends Exception
         parent::__construct($message, $code);
 
         if ($error != null) {
-            $this->errors[] = $error;
+            if (is_array($error)) {
+                $this->errors = $error;
+            } else {
+                $this->errors[] = $error;
+            }
         }
 
         if ($previous != null) {
-            $this->errors = array_merge($this->errors, $previous);
+            $this->errors = array_merge($previous, $this->errors);
         }
     }
 
