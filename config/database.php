@@ -122,6 +122,12 @@ return [
             'charset' => 'AL32UTF8',
             'prefix' => '',
         ],
+
+        'mongodb' => [
+            'driver' => 'mongodb',
+            'dsn' => env('DB_URI'),
+            'database' => 'Docker',
+        ],
     ],
 
     /*
