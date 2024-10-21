@@ -46,23 +46,7 @@ class Message implements IMessage
         $this->code = $code;
     }
 
-    public function messageTrue($message, $data = [])
-    {
-        $this->setSuccess(true);
-        $this->setMessage($message);
-        $this->setCode(200);
-        $this->setData($data);
-    }
-
-    public function messageFalse($message, $code = 500, $errors = [])
-    {
-        $this->setSuccess(false);
-        $this->setMessage($message);
-        $this->setCode($code);
-        $this->setErrors($errors);
-    }
-
-    public function response()
+    private function response()
     {
         return response()->json([
             'success' => $this->success,
@@ -70,5 +54,27 @@ class Message implements IMessage
             'errors' => $this->errors,
             'data' => $this->data
         ], $this->code);
+    }
+
+    public static function success($message, $data = [])
+    {
+        $obj = new self();
+        $obj->setSuccess(true);
+        $obj->setMessage($message);
+        $obj->setCode(200);
+        $obj->setData($data);
+
+        return $obj->response();
+    }
+
+    public static function error($message, $code = 500, $errors = [])
+    {
+        $obj = new self();
+        $obj->setSuccess(false);
+        $obj->setMessage($message);
+        $obj->setCode($code);
+        $obj->setErrors($errors);
+
+        return $obj->response();
     }
 }

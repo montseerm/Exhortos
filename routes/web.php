@@ -1,12 +1,12 @@
 <?php
 
-use App\Interfaces\IMessage;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Identity\Servicio;
 
-
-use App\Http\Controllers\PruebaController;
-
-Route::get('/browse_movies/', [PruebaController::class, 'show']);
+// Route::controller(Servicio::class)->group(function () {
+//     Route::get('servicio/{token}', 'show')->name('servicio.show');
+//     Route::post('servicio/registrar', 'save')->name('servicio.save');
+// });
 
 // Route::fallback(function (IMessage $message) {
 //     $message->messageFalse('No encontrado', 404);

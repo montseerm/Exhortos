@@ -6,7 +6,7 @@
 </head>
 
 <body>
-    <h2>Movies</h2>
+    <h2>Movies, Exhortos</h2>
 
     @forelse ($movies as $movie)
     <p>

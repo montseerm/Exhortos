@@ -4,7 +4,7 @@ namespace App\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use App\Models\MateriasViewModel;
+use App\Http\Controllers\Tools\Evaluate;
 
 class MateriaClaveRule implements ValidationRule
 {
@@ -15,7 +15,7 @@ class MateriaClaveRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $exist = MateriasViewModel::where('clave', $value)->first();
+        $exist = Evaluate::materia($value);
 
         if (!$exist) {
             $fail('La :attribute debe ser una materia válida');
