@@ -30,4 +30,5 @@ use App\Http\Controllers\ReceiveController;
 
 Route::controller(ReceiveController::class)->group(function () {
     Route::post('estado/exhorto/registrar', 'registrarExhorto')->name('recibir.exhorto.registrar');
+    Route::post('estado/exhorto/archivo', 'archivoExhorto')->name('recibir.exhorto.archivo');
 });

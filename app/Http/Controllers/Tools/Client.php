@@ -17,7 +17,10 @@ class Client
     public function post($data)
     {
         try {
-            $response = Http::post($this->url, $data);
+            // $response = Http::post($this->url, $data);
+            $response = Http::withHeaders([
+                'X-API-Key' => '0d53c3005d103161540c643d191d5b0b8d46234eaa393bba65c1bd1c0fdd8d0b'
+            ])->post($this->url, $data);
 
             return $this->handleResponse($response);
         } catch (RequestException $e) {
