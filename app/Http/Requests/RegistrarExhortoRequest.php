@@ -3,35 +3,25 @@
 namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
-
-use App\Models\User;
-
 use App\Rules\MateriaClaveRule;
-use App\Rules\ExhortoOrigenIdRule;
-use App\Rules\EntidadProcedenciaIdRule;
-
-use Illuminate\Http\Request;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
-class RecibirExhortoRequest extends FormRequest
+class RegistrarExhortoRequest extends FormRequest
 {
-    private IMessage $iMessage;
-    private User $user;
+    private IMessage $message;
 
-    public function __construct(IMessage $iMessage, Request $request)
+    public function __construct(IMessage $iMessage)
     {
-        $this->iMessage = $iMessage;
-        $this->user = User::where('token', $request->header('X-API-Key'))->first();
+        $this->message = $iMessage;
     }
 
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(Request $request): bool
+    public function authorize(): bool
     {
-        // TODO: Change this to Spatie Permission
         return true;
     }
 
@@ -43,10 +33,10 @@ class RecibirExhortoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'exhortoOrigenId' => ['required', 'string', 'max:200', new ExhortoOrigenIdRule($this->user)],
+            'exhortoOrigenId' => 'required|string|max:200',
             'municipioDestinoId' => 'required|integer|min:0|max:9999',
-            'materiaClave' => ['required', 'string', new MateriaClaveRule],
-            'estadoOrigenId' => ['required', 'integer', new EntidadProcedenciaIdRule],
+            'materiaClave' => 'required|string',
+            'estadoOrigenId' => 'required|integer',
             'municipioOrigenId' => 'required|integer|min:0|max:9999',
             'juzgadoOrigenId' => 'nullable|string',
             'juzgadoOrigenNombre' => 'required|string|max:200',
@@ -85,12 +75,8 @@ class RecibirExhortoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $this->iMessage->messageFalse(
-            'Error de validación en los datos enviados',
-            400,
-            $validator->errors()->all()
+        throw new HttpResponseException(
+            $this->message->error('Error en la validación de los datos.', 422, $validator->errors()->all())
         );
-
-        throw new HttpResponseException($this->iMessage->response());
     }
 }

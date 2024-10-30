@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Receive;
+namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
 use Illuminate\Foundation\Http\FormRequest;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tools;
 
+use App\Interfaces\IArchivo;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\RequestException;
 
@@ -14,13 +15,18 @@ class Client
         $this->url = $url;
     }
 
-    public function post($data)
+    public function post($token, $data, IArchivo $file = null)
     {
         try {
-            // $response = Http::post($this->url, $data);
-            $response = Http::withHeaders([
-                'X-API-Key' => '0d53c3005d103161540c643d191d5b0b8d46234eaa393bba65c1bd1c0fdd8d0b'
-            ])->post($this->url, $data);
+            $http = Http::withHeader('X-API-Key', $token);
+
+            if ($file) {
+                $http = $http->attach('archivo', $file->getFileBinary(), $file->getFileName(), [
+                    'Content-Type' => 'application/pdf'
+                ]);
+            }
+
+            $response = $http->post($this->url, $data);
 
             return $this->handleResponse($response);
         } catch (RequestException $e) {
@@ -29,10 +35,10 @@ class Client
         }
     }
 
-    public function get($folioSeguimiento)
+    public function get($token, $folioSeguimiento)
     {
         try {
-            $response = Http::get($this->url . '/' . $folioSeguimiento);
+            $response = Http::withHeader('X-API-Key', $token)->get($this->url . '/' . $folioSeguimiento);
 
             return $this->handleResponse($response);
         } catch (RequestException $e) {
@@ -43,7 +49,7 @@ class Client
     private function handleResponse($response)
     {
         if ($response->successful()) {
-            return $response->json(); // Devuelve la respuesta JSON
+            return $response->json();
         }
 
         throw new \Exception('Error en la respuesta: ' . $response->status() . ' - ' . $response->body());

@@ -1,4 +1,18 @@
 services:
+    php-apache:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: app
+        ports:
+            - "8080:80"
+        volumes:
+            - .:/var/www/html
+        environment:
+            APACHE_DOCUMENT_ROOT: /var/www/html/public
+        networks:
+            - exhortos_network
+
     mongo:
         image: mongo
         container_name: monguito
@@ -9,13 +23,8 @@ services:
         environment:
             MONGO_INITDB_ROOT_USERNAME: "${DB_USERNAME}"
             MONGO_INITDB_ROOT_PASSWORD: "${DB_PASSWORD}"
-    mysql:
-        image: mysql
-        container_name: mysqlito
-        ports:
-            - "3306:3306"
-        env_file:
-            - .env
-        environment:
-            MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
-            MYSQL_DATABASE: "${DB_DATABASE}"
+        networks:
+            - exhortos_network
+
+networks:
+    exhortos_network:
