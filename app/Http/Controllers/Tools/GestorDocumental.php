@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tools;
 
 use Exception;
 use GuzzleHttp\Client;
+use App\Interfaces\IArchivo;
 
 class GestorDocumental
 {
@@ -14,8 +15,7 @@ class GestorDocumental
     // Informacion del documento
     private $id_datoadicional;
     private $area_tsjcdmx;
-    private $filename;
-    private $docBase64;
+    private $archivo;
 
     // Response API
     private $docId;
@@ -23,31 +23,20 @@ class GestorDocumental
     private $docStatus;
     private $docMessage;
 
-    public function __construct($document)
+    public function __construct(IArchivo $document)
     {
         //Conexion API
         $this->client = new Client();
-        $this->url = 'https://gestordocumental.poderjudicialcdmx.gob.mx/api/sintra';
+        $this->url = env('GESTOR_DOCUMENTAL_URL');
 
         // Informacion del documento
-        $this->filename = $document->getClientOriginalName();
-        $this->docBase64 = base64_encode($document->get());
+        $this->archivo = $document;
 
         // Response API
         $this->docId = null;
         $this->docUrl = null;
         $this->docStatus = false;
         $this->docMessage = '';
-    }
-
-    public function setFilename($filename)
-    {
-        $this->filename = $filename;
-    }
-
-    public function setDocBase64($docBase64)
-    {
-        $this->docBase64 = $docBase64;;
     }
 
     public function setAreaTsjcdmx($area_tsjcdmx)
@@ -72,14 +61,6 @@ class GestorDocumental
 
     private function validate(): void
     {
-        if (empty($this->filename)) {
-            throw new Exception('El nombre del archivo es requerido');
-        }
-
-        if (empty($this->docBase64)) {
-            throw new Exception('El archivo en base64 es requerido');
-        }
-
         if (empty($this->area_tsjcdmx)) {
             throw new Exception('El area de tsjcdmx es requerido');
         }
@@ -103,8 +84,8 @@ class GestorDocumental
         $body = json_encode(
             [
                 "metadata" => ["id_datoadicional" => $this->id_datoadicional, "area_tsjcdmx" => $this->area_tsjcdmx],
-                "filename" => $this->filename,
-                "doc_base64" => $this->docBase64,
+                "filename" => $this->archivo->getFileName(),
+                "doc_base64" => $this->archivo->getBase64(),
             ]
         );
 

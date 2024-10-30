@@ -12,7 +12,7 @@ class EstadoModel extends Model
     protected $fillable = [
         'id',
         'name',
-        'token',
+        'tokens',
         'urls',
     ];
 }

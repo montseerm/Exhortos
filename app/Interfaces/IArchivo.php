@@ -4,11 +4,11 @@ namespace App\Interfaces;
 
 interface IArchivo
 {
-    public function setFileName($fileName);
     public function getFileName();
-    public function setFileSize($fileSize);
     public function getFileSize();
-    public function setFileBinary($fileBinary);
     public function getFileBinary();
-    public function save($file, $strategy);
+    public function getSha256();
+    public function getBase64();
+    public function save();
+    public function info();
 }

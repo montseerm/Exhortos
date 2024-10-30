@@ -9,18 +9,18 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class RespuestaExhortoRequest extends FormRequest
 {
-    private IMessage $iMessage;
+    private IMessage $message;
 
     public function __construct(IMessage $iMessage)
     {
-        $this->iMessage = $iMessage;
+        $this->message = $iMessage;
     }
+
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        //TODO: Cambiar a Spatie/Policies
         return true;
     }
 
@@ -58,12 +58,8 @@ class RespuestaExhortoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $this->iMessage->messageFalse(
-            'Error de validación en los datos enviados',
-            400,
-            $validator->errors()->all()
+        throw new HttpResponseException(
+            $this->message->error('Error en la validación de los datos.', 422, $validator->errors()->all())
         );
-
-        throw new HttpResponseException($this->iMessage->response());
     }
 }

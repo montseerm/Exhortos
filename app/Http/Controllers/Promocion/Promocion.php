@@ -2,46 +2,55 @@
 
 namespace App\Http\Controllers\Promocion;
 
-use App\Models\PersonaModel;
-use App\Interfaces\IPromocion;
-use Illuminate\Support\Facades\DB;
-use App\Models\Archivo\ExhortoAdjuntoModel_Oracle as ExhortoAdjuntoModel;
-use App\Models\ExhortoNacionalDetalle;
+use App\Models\PromocionExhortoModel;
+use App\Models\PromocionArchivoModel;
 
-class Promocion implements IPromocion
+use App\Http\Controllers\Tools\Client;
+use App\Http\Controllers\Tools\Archivo;
+
+class Promocion
 {
-    public function save($request)
+
+    public function promocionExhorto($type, $previousExhorto, $to, $request)
     {
-        DB::connection('oracle')->beginTransaction();
+        $client = new Client($to->url['promocion_exhorto']);
+        $response = $client->post($to->tokens['api'], $request);
 
-        try {
-            //Actualizar Exhorto Nacional
-            DB::connection('oracle')->table('OPC.EXHORTO_NACIONAL')
-                ->where('ID', $request->folioSeguimiento)
-                ->update([
-                    'fojas' => $request->fojas,
-                    'fecha_origen' => $request->fechaOrigen,
-                    'observaciones' => $request->observaciones,
-                ]);
+        $this->savePromocion($type, $previousExhorto, $request, $response);
 
-            //Registrar Personas
-            $personas = $request->input('promoventes');
-            foreach ($personas as $persona) {
-                PersonaModel::registrarPersona($persona, $request->folioSeguimiento);
-            }
+        return $response;
+    }
 
-            //Registrar Archivos
-            $archivos = $request->input('archivos');
-            foreach ($archivos as $archivo) {
-                ExhortoAdjuntoModel::registrarArchivo($archivo, $request->folioSeguimiento);
-            }
+    public function archivoPromocion($previousPromocion, $to, $request)
+    {
+        $archivo = new Archivo($request->file('archivo'));
+        $data = [
+            'folioSeguimiento' => $request->input('folioSeguimiento'),
+            'folioOrigenPromocion' => $request->input('folioOrigenPromocion'),
+        ];
 
-            //Registrar Detalle
-            ExhortoNacionalDetalle::registrarJSON($request, $request->input('folioSeguimiento'));
-            DB::connection('oracle')->commit();
-        } catch (\Exception $e) {
-            DB::connection('oracle')->rollBack();
-            throw new \Exception("Error al guardar los datos: " . $e->getMessage());
-        }
+        $client = new Client($to->url['archivo_promocion']);
+        $response = $client->post($to->tokens['api'], $data, $archivo);
+
+        $this->saveArchivo($previousPromocion, $request, $response);
+
+        return $response;
+    }
+
+    public function savePromocion($type, $previousExhorto, $request, $response)
+    {
+        $promocion = new PromocionExhortoModel();
+        $promocion->type = $type;
+        $promocion->request = $request->all();
+        $promocion->response = $response;
+        $previousExhorto->promociones()->save($promocion);
+    }
+
+    public function saveArchivo($previousPromocion, $request, $response)
+    {
+        $archivo = new PromocionArchivoModel();
+        $archivo->request = $request;
+        $archivo->response = $response;
+        $previousPromocion->archivos()->save($archivo);
     }
 }

@@ -7,13 +7,13 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
-class RecibirArchivoRequest extends FormRequest
+class ArchivoRespuestaRequest extends FormRequest
 {
-    private IMessage $iMessage;
+    private IMessage $message;
 
     public function __construct(IMessage $iMessage)
     {
-        $this->iMessage = $iMessage;
+        $this->message = $iMessage;
     }
 
     /**
@@ -21,7 +21,6 @@ class RecibirArchivoRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: Change this to Spatie Permission
         return true;
     }
 
@@ -33,7 +32,8 @@ class RecibirArchivoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'exhortoOrigenId' => 'required',
+            'exhortoId' => 'required',
+            'respuestaOrigenId' => 'required',
             'archivo' => 'required|mimes:pdf|max:2048'
         ];
     }
@@ -48,12 +48,8 @@ class RecibirArchivoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $this->iMessage->messageFalse(
-            'Error de validación en los datos enviados',
-            400,
-            $validator->errors()->all()
+        throw new HttpResponseException(
+            $this->message->error('Error en la validación de los datos.', 422, $validator->errors()->all())
         );
-
-        throw new HttpResponseException($this->iMessage->response());
     }
 }

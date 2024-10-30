@@ -1,34 +1,30 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ArchivoController;
-use App\Http\Controllers\ExhortoController;
-use App\Http\Controllers\MateriaController;
-use App\Http\Controllers\PromocionController;
+use App\Http\Controllers\SendController;
 use App\Http\Controllers\ReceiveController;
+use App\Http\Middleware\PreviousExhorto;
 
-// Route::controller(ExhortoController::class)->group(function () {
-//     Route::get('exhorto/consultar/{id?}', 'show')->where('id', '[0-9]+')->name('exhorto.show');
-//     Route::post('exhorto/registrar', 'save')->name('exhorto.save');
-//     Route::post('exhorto/respuesta', 'saveRespuesta')->name('exhorto.respuesta.save');
-//     Route::post('exhorto/actualizar', 'update')->name('exhorto.update');
-// });
+Route::controller(SendController::class)->middleware('ServicioToken')->group(function () {
+    Route::get('service/estado/obtener', 'estados')->name('enviar.estado.obtener');
+    Route::get('service/exhorto/consultar/{folioSeguimiento}', 'consultarExhorto')->name('enviar.exhorto.consultar');
+    Route::post('service/exhorto/registrar', 'registrarExhorto')->name('enviar.exhorto.registrar');
+    Route::post('service/exhorto/registrar/archivo', 'archivoExhorto')->name('enviar.exhorto.registrar.archivo');
+    Route::post('service/exhorto/actualizar', 'actualizarExhorto')->name('enviar.exhorto.actualizar');
+    Route::post('service/exhorto/respuesta', 'respuestaExhorto')->name('enviar.exhorto.respuesta');
+    Route::post('service/exhorto/respuesta/archivo', 'archivoRespuesta')->name('enviar.exhorto.respuesta.archivo');
+    Route::post('service/exhorto/promocion', 'promocionExhorto')->name('enviar.exhorto.promocion');
+    Route::post('service/exhorto/promocion/archivo', 'archivoPromocion')->name('enviar.exhorto.promocion.archivo');
+});
 
-// Route::controller(ArchivoController::class)->group(function () {
-//     Route::post('archivo/exhorto/registrar', 'saveArchivoExhorto')->name('archivo.exhorto.save');
-//     Route::post('archivo/respuesta/registrar', 'saveArchivoRespuesta')->name('archivo.respuesta.save');
-//     Route::post('archivo/promocion/registrar', 'saveArchivoPromocion')->name('archivo.promocion.save');
-// });
-
-// Route::controller(MateriaController::class)->group(function () {
-//     Route::get('materia', 'index')->name('materia.index');
-// });
-
-// Route::controller(PromocionController::class)->group(function () {
-//     Route::post('promocion/registrar', 'save')->name('promocion.save');
-// });
-
-Route::controller(ReceiveController::class)->group(function () {
-    Route::post('estado/exhorto/registrar', 'registrarExhorto')->name('recibir.exhorto.registrar');
-    Route::post('estado/exhorto/archivo', 'archivoExhorto')->name('recibir.exhorto.archivo');
+Route::controller(ReceiveController::class)->middleware('EstadoToken')->group(function () {
+    Route::get('estado/materia/obtener', 'catalogoMaterias')->name('recibir.materia.obtener');
+    Route::get('estado/exhorto/consultar/{folioSeguimiento}', 'consultarExhorto')->name('recibir.exhorto.consultar');
+    Route::post('estado/exhorto/registrar', 'registrarExhorto')->name('recibir.exhorto.registrar')->middleware(PreviousExhorto::class);
+    Route::post('estado/exhorto/registrar/archivo', 'archivoExhorto')->name('recibir.exhorto.registrar.archivo');
+    Route::post('estado/exhorto/actualizar', 'actualizarExhorto')->name('recibir.exhorto.actualizar');
+    Route::post('estado/exhorto/respuesta', 'respuestaExhorto')->name('recibir.exhorto.respuesta');
+    Route::post('estado/exhorto/respuesta/archivo', 'archivoRespuesta')->name('recibir.exhorto.respuesta.archivo');
+    Route::post('estado/exhorto/promocion', 'promocionExhorto')->name('recibir.exhorto.promocion');
+    Route::post('estado/exhorto/promocion/archivo', 'archivoPromocion')->name('recibir.exhorto.promocion.archivo');
 });

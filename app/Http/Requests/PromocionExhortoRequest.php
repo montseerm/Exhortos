@@ -3,33 +3,24 @@
 namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
-
-use App\Models\User;
-
-use App\Rules\PromocionFolioSeguimientoRule;
-
-use Illuminate\Http\Request;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
-class RecibirPromocionRequest extends FormRequest
+class PromocionExhortoRequest extends FormRequest
 {
-    private IMessage $iMessage;
-    private User $user;
+    private IMessage $message;
 
-    public function __construct(IMessage $iMessage, Request $request)
+    public function __construct(IMessage $iMessage)
     {
-        $this->iMessage = $iMessage;
-        $this->user = User::where('token', $request->header('X-API-Key'))->first();
+        $this->message = $iMessage;
     }
 
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(Request $request): bool
+    public function authorize(): bool
     {
-        // TODO: Change this to Spatie Permission
         return true;
     }
 
@@ -41,7 +32,7 @@ class RecibirPromocionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'folioSeguimiento' => ['required', 'string', 'max:200', new PromocionFolioSeguimientoRule($this->user)],
+            'folioSeguimiento' => 'required|string|max:200',
             'folioOrigenPromocion' => 'required|string|max:200',
             'promoventes' => 'required|array',
             'promoventes.*.nombre' => 'required|string|max:240',
@@ -72,12 +63,8 @@ class RecibirPromocionRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        $this->iMessage->messageFalse(
-            'Error de validación en los datos enviados',
-            400,
-            $validator->errors()->all()
+        throw new HttpResponseException(
+            $this->message->error('Error en la validación de los datos.', 422, $validator->errors()->all())
         );
-
-        throw new HttpResponseException($this->iMessage->response());
     }
 }

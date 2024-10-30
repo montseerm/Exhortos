@@ -2,43 +2,26 @@
 
 namespace App\Http\Requests;
 
-
-use App\Rules\ActualizacionOrigeniIdRule;
-
-use App\Models\User;
-use App\Models\ExhortoNacionalModel as ExhortoModel;
-
-use App\Exceptions\customException;
+use App\Interfaces\IMessage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class ActualizarExhortoRequest extends FormRequest
 {
+    private IMessage $message;
+
+    public function __construct(IMessage $iMessage)
+    {
+        $this->message = $iMessage;
+    }
 
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        $user = User::where('token', $this->header('X-API-Key'))->first();
-        $exhorto = ExhortoModel::where('id', $this->input('actualizacionOrigenId'))
-            ->where('exhorto_origen_id', $this->input('exhortoId'))
-            ->first();
-
-        return $user->can('update', $exhorto);
-    }
-
-    /**
-     * Handle a failed authorization attempt.
-     *
-     * Sends a JSON response with a 403 status code and a custom error message
-     * when the user is not authorized to update the record.
-     * 
-     * @throws \App\Exceptions\customException
-     */
-    protected function failedAuthorization()
-    {
-        throw new customException(__('exceptions.exhorto403'), 403);
+        return true;
     }
 
     /**
@@ -50,7 +33,7 @@ class ActualizarExhortoRequest extends FormRequest
     {
         return [
             'exhortoId' => 'required|string',
-            'actualizacionOrigenId' => ['required', 'string', 'max:240', new ActualizacionOrigeniIdRule],
+            'actualizacionOrigenId' => 'required|string',
             'tipoActualizacion' => 'required|string|max:90',
             'fechaHora' => 'required|date',
             'descripcion' => 'required|string|max:240',
@@ -67,6 +50,8 @@ class ActualizarExhortoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        throw new customException(__('exceptions.exhorto400'), 400, $validator->errors()->all());
+        throw new HttpResponseException(
+            $this->message->error('Error en la validación de los datos.', 422, $validator->errors()->all())
+        );
     }
 }

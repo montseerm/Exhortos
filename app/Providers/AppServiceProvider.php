@@ -26,16 +26,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(IMessage::class, Message::class);
-        $this->app->bind(IExhorto::class, Exhorto::class);
-        $this->app->bind(IArchivo::class, Archivo::class);
-        $this->app->bind(IPromocion::class, Promocion::class);
     }
 
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
-    {
-        Gate::policy(ExhortoNacionalModel::class, ExhortosPolicy::class);
-    }
+    public function boot(): void {}
 }
