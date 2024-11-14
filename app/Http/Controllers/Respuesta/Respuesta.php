@@ -12,8 +12,8 @@ class Respuesta
 {
     public function respuestaExhorto($type, $previousExhorto, $to, $request)
     {
-        $client = new Client($to->url['respuesta_exhorto']);
-        $response = $client->post($to->tokens['api'], $request);
+        $client = new Client($to->url['respuesta_exhorto'], $to->tokens['api']);
+        $response = $client->post($request);
 
         $this->saveRespuesta($type, $previousExhorto, $request, $response);
 
@@ -28,8 +28,8 @@ class Respuesta
             'respuestaOrigenId' => $request->input('respuestaOrigenId'),
         ];
 
-        $client = new Client($to->url['archivo_respuesta']);
-        $response = $client->post($to->tokens['api'], $data, $archivo);
+        $client = new Client($to->url['archivo_respuesta'], $to->tokens['api']);
+        $response = $client->post($data, $archivo);
 
         $this->saveArchivo($previousRespuesta, $archivo->info(), $response);
 

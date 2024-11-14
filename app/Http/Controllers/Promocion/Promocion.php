@@ -13,8 +13,8 @@ class Promocion
 
     public function promocionExhorto($type, $previousExhorto, $to, $request)
     {
-        $client = new Client($to->url['promocion_exhorto']);
-        $response = $client->post($to->tokens['api'], $request);
+        $client = new Client($to->url['promocion_exhorto'], $to->tokens['api']);
+        $response = $client->post($request);
 
         $this->savePromocion($type, $previousExhorto, $request, $response);
 
@@ -29,10 +29,10 @@ class Promocion
             'folioOrigenPromocion' => $request->input('folioOrigenPromocion'),
         ];
 
-        $client = new Client($to->url['archivo_promocion']);
-        $response = $client->post($to->tokens['api'], $data, $archivo);
+        $client = new Client($to->url['archivo_promocion'], $to->tokens['api']);
+        $response = $client->post($data, $archivo);
 
-        $this->saveArchivo($previousPromocion, $request, $response);
+        $this->saveArchivo($previousPromocion, $archivo->info(), $response);
 
         return $response;
     }
@@ -46,10 +46,10 @@ class Promocion
         $previousExhorto->promociones()->save($promocion);
     }
 
-    public function saveArchivo($previousPromocion, $request, $response)
+    public function saveArchivo($previousPromocion, $fileInfo, $response)
     {
         $archivo = new PromocionArchivoModel();
-        $archivo->request = $request;
+        $archivo->request = $fileInfo;
         $archivo->response = $response;
         $previousPromocion->archivos()->save($archivo);
     }

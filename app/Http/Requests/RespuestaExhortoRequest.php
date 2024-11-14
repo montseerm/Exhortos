@@ -39,7 +39,7 @@ class RespuestaExhortoRequest extends FormRequest
             'areaTurnadoNombre' => 'required|string',
             'numeroExhorto' => 'nullable|string',
             'tipoDiligenciado' => 'required|integer|in:0,1,2',
-            'observaciones' => 'nullable|string',
+            'observaciones' => 'nullable|string|max:500',
             'archivos' => 'required|array',
             'archivos.*.nombreArchivo' => 'required|string',
             'archivos.*.hashSha1' => 'string|size:40',

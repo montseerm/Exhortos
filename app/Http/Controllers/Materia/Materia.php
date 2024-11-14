@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Materia;
 
 use App\Models\ServiceModel;
+use App\Models\EstadoModel;
+use App\Http\Controllers\Tools\Client;
+use App\Exceptions\RecordNotFoundException;
 
 class Materia
 {
-    public static function show()
+    public static function services()
     {
         $materias = ServiceModel::raw(function ($collection) {
             return $collection->aggregate([
@@ -26,5 +29,22 @@ class Materia
         });
 
         return iterator_to_array($materias);
+    }
+
+    public static function estado($id)
+    {
+        $estado = EstadoModel::where('id', $id)->firstOr(function () use ($id) {
+            throw new RecordNotFoundException(
+                'No se encontró un estado con el ID especificado.',
+                [
+                    'id' => $id
+                ]
+            );
+        });
+
+        $client = new Client($estado->url['consultar_materias'], $estado->tokens['api']);
+        $response = $client->get();
+
+        return $response;
     }
 }

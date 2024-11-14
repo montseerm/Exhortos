@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\EstadoModel;
 use App\Models\ServiceModel;
 
-use App\Http\Controllers\Tools\Message;
 use App\Http\Controllers\Tools\Evaluate;
-use App\Http\Controllers\Materia\Materia;
 use App\Http\Controllers\Exhorto\Exhorto;
 use App\Http\Controllers\Promocion\Promocion;
 use App\Http\Controllers\Respuesta\Respuesta;
@@ -31,11 +29,14 @@ class ReceiveController
         $this->estado = EstadoModel::where('tokens.identity', $request->header('X-API-Key'))->first();
     }
 
-    public function catalogoMaterias()
-    {
-        return Message::success("Materias", Materia::show());
-    }
-
+    /**
+     * Registra el exhorto recibido por un estado.
+     *
+     * @param RegistrarExhortoRequest $request Los datos de la solicitud de registro de exhorto.
+     * @param string $type El tipo de exhorto a registrar ('receive' o 'send').
+     * 
+     * @return mixed El resultado del registro del exhorto.
+     */
     public function registrarExhorto(RegistrarExhortoRequest $request, $type = 'receive')
     {
         $fromEstado = $this->estado;
@@ -45,6 +46,13 @@ class ReceiveController
         return $exhorto->registrarExhorto($type, $fromEstado, $toServicio, $request);
     }
 
+    /**
+     * Registra el archivo del exhorto previamente registrado por un estado.
+     *
+     * @param ArchivoExhortoRequest $request Los datos de la solicitud de archivo de exhorto.
+     * 
+     * @return mixed El resultado del archivo del exhorto.
+     */
     public function archivoExhorto(ArchivoExhortoRequest $request)
     {
         $previousExhorto = Evaluate::exhortoFromIdentify($this->estado, $request->input('exhortoOrigenId'));
@@ -54,6 +62,13 @@ class ReceiveController
         return $exhorto->archivoExhorto($previousExhorto, $toService, $request);
     }
 
+    /**
+     * Consulta el exhorto previamente registrado por un estado.
+     *
+     * @param string $folioSeguimiento El folio de seguimiento del exhorto a consultar.
+     * 
+     * @return mixed El resultado de la consulta del exhorto.
+     */
     public function consultarExhorto($folioSeguimiento)
     {
         $previousExhorto = Evaluate::exhortoByFolioSeguimiento($this->estado, $folioSeguimiento);
@@ -63,6 +78,14 @@ class ReceiveController
         return $exhorto->consultarExhorto($toService, $folioSeguimiento);
     }
 
+    /**
+     * Recibe la actualización de un exhorto previamente enviado por un servicio del PJCDMX.
+     *
+     * @param ActualizarExhortoRequest $request Los datos de la solicitud de actualización de exhorto.
+     * @param string $type El tipo de exhorto a actualizar ('receive' o 'send').
+     * 
+     * @return mixed El resultado de la actualización del exhorto.
+     */
     public function actualizarExhorto(ActualizarExhortoRequest $request, $type = 'receive')
     {
         $previousExhorto = Evaluate::exhortoToIdentify($this->estado, $request->input('exhortoId'));
@@ -72,6 +95,14 @@ class ReceiveController
         return $exhorto->actualizarExhorto($type, $previousExhorto, $toService, $request);
     }
 
+    /**
+     * Registra la respuesta del estado, de un exhorto previamente enviado por un servicio del PJCDMX.
+     *
+     * @param RespuestaExhortoRequest $request Los datos de la solicitud de respuesta de exhorto.
+     * @param string $type El tipo de exhorto a responder ('receive' o 'send').
+     * 
+     * @return mixed El resultado del registro de la respuesta del exhorto.
+     */
     public function respuestaExhorto(RespuestaExhortoRequest $request, $type = 'receive')
     {
         $previousExhorto = Evaluate::exhortoToIdentify($this->estado, $request->input('exhortoId'));
@@ -81,6 +112,13 @@ class ReceiveController
         return $respuesta->respuestaExhorto($type, $previousExhorto, $toService, $request);
     }
 
+    /**
+     * Registra el archivo de la respuesta del estado, de un exhorto previamente enviado por un servicio del PJCDMX.
+     *
+     * @param ArchivoRespuestaRequest $request Los datos de la solicitud de archivo de respuesta.
+     * 
+     * @return mixed El resultado del archivo de la respuesta del exhorto.
+     */
     public function archivoRespuesta(ArchivoRespuestaRequest $request)
     {
         $previousRespuesta = Evaluate::respuestaExhortoToIdentify($this->estado, $request->input('exhortoId'), $request->input('respuestaOrigenId'));
@@ -90,6 +128,14 @@ class ReceiveController
         return $respuesta->archivoRespuesta($previousRespuesta, $toService, $request);
     }
 
+    /**
+     * Registra una promoción de un exhorto previamente enviado por un estado.
+     *
+     * @param PromocionExhortoRequest $request Los datos de la solicitud de promoción de exhorto.
+     * @param string $type El tipo de exhorto a promocionar ('receive' o 'send').
+     * 
+     * @return mixed El resultado del registro de la promoción del exhorto.
+     */
     public function promocionExhorto(PromocionExhortoRequest $request, $type = 'receive')
     {
         $previousExhorto = Evaluate::exhortoByFolioSeguimiento($this->estado, $request->input('folioSeguimiento'));
@@ -99,6 +145,13 @@ class ReceiveController
         return $promocion->promocionExhorto($type, $previousExhorto, $toService, $request);
     }
 
+    /**
+     * Registra el archivo de la promoción de un exhorto previamente enviado por un estado.
+     *
+     * @param ArchivoPromocionRequest $request Los datos de la solicitud de archivo de promoción.
+     * 
+     * @return mixed El resultado del archivo de la promoción del exhorto.
+     */
     public function archivoPromocion(ArchivoPromocionRequest $request)
     {
         $previousPromocion = Evaluate::promocionExhorto($this->estado, $request->input('folioSeguimiento'), $request->input('folioOrigenPromocion'));

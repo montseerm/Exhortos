@@ -4,21 +4,42 @@ namespace App\Http\Controllers\Tools;
 
 use App\Interfaces\IArchivo;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\RequestException;
+use App\Exceptions\ExternalServiceException;
+use GuzzleHttp\Exception\RequestException;
+use Illuminate\Http\Client\ConnectionException;
+use App\Exceptions\UrlException;
+use App\Exceptions\ApiTokenException;
 
 class Client
 {
     private $url;
+    private $token;
+    private $delay;
+    private $attempts;
 
-    public function __construct($url)
+    public function __construct($url, $token, $attempts = 3, $delay = 1000)
     {
         $this->url = $url;
+        $this->token = $token;
+        $this->delay = $delay;
+        $this->attempts = $attempts;
     }
 
-    public function post($token, $data, IArchivo $file = null)
+    public function validate()
     {
+        if (empty($this->url) || !filter_var($this->url, FILTER_VALIDATE_URL)) {
+            throw new UrlException('URL inválida o no disponible', [
+                'url' => $this->url
+            ]);
+        }
+    }
+
+    public function post($data, IArchivo $file = null)
+    {
+        $this->validate();
+
         try {
-            $http = Http::withHeader('X-API-Key', $token);
+            $http = Http::withHeader('X-API-Key', $this->token);
 
             if ($file) {
                 $http = $http->attach('archivo', $file->getFileBinary(), $file->getFileName(), [
@@ -29,29 +50,53 @@ class Client
             $response = $http->post($this->url, $data);
 
             return $this->handleResponse($response);
-        } catch (RequestException $e) {
-
-            throw new \Exception('Error de conexión al enviar datos: ' . $e->getMessage());
+        } catch (ConnectionException $e) {
+            throw new ExternalServiceException($e->getMessage(), $e->getCode());
         }
     }
 
-    public function get($token, $folioSeguimiento)
+    public function get($folioSeguimiento = null)
     {
+
+        $this->validate();
+
         try {
-            $response = Http::withHeader('X-API-Key', $token)->get($this->url . '/' . $folioSeguimiento);
+            $header = Http::withHeader('X-API-Key', $this->token);
+
+            if ($folioSeguimiento) {
+                $response = $header->get($this->url . '/' . $folioSeguimiento);
+            } else {
+                $response = $header->get($this->url);
+            }
 
             return $this->handleResponse($response);
+        } catch (ConnectionException $e) {
+            throw new ExternalServiceException($e->getMessage());
         } catch (RequestException $e) {
-            throw new \Exception('Error de conexión al obtener datos: ' . $e->getMessage());
+            throw new ExternalServiceException($e->getMessage());
         }
     }
 
     private function handleResponse($response)
     {
-        if ($response->successful()) {
+        //Código de respuesta es 200, 300 o 400, retornamos el JSON
+        if ($response->successful() || $response->clientError()) {
             return $response->json();
         }
 
-        throw new \Exception('Error en la respuesta: ' . $response->status() . ' - ' . $response->body());
+        // Si es un error del servidor (500)
+        if ($response->serverError()) {
+            if ($response->json()) {
+                $responseMessage = $response->json();
+            } else {
+                $responseMessage = $response->body();
+            }
+
+            throw new ExternalServiceException(
+                'Error interno en el servicio externo',
+                $responseMessage,
+                $response->status()
+            );
+        }
     }
 }

@@ -1,14 +1,8 @@
 <?php
 
+use App\Interfaces\IMessage;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Identity\Servicio;
 
-// Route::controller(Servicio::class)->group(function () {
-//     Route::get('servicio/{token}', 'show')->name('servicio.show');
-//     Route::post('servicio/registrar', 'save')->name('servicio.save');
-// });
-
-// Route::fallback(function (IMessage $message) {
-//     $message->messageFalse('No encontrado', 404);
-//     return $message->response();
-// });
+Route::fallback(function (IMessage $message) {
+    return $message->error("page not found", 404);
+});

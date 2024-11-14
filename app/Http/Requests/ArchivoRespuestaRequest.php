@@ -32,9 +32,9 @@ class ArchivoRespuestaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'exhortoId' => 'required',
-            'respuestaOrigenId' => 'required',
-            'archivo' => 'required|mimes:pdf|max:2048'
+            'exhortoId' => 'required|string',
+            'respuestaOrigenId' => 'required|string',
+            'archivo' => 'required|mimes:pdf|max:10240' // 10MB
         ];
     }
 
