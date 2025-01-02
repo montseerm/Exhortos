@@ -21,6 +21,26 @@ class RegistrarExhortoModel extends Model
         'response',
     ];
 
+    public function fromEstado()
+    {
+        return $this->belongsTo(EstadoModel::class, 'from');
+    }
+
+    public function fromService()
+    {
+        return $this->belongsTo(ServiceModel::class, 'from');
+    }
+
+    public function toEstado()
+    {
+        return $this->belongsTo(EstadoModel::class, 'to');
+    }
+
+    public function toService()
+    {
+        return $this->belongsTo(ServiceModel::class, 'to');
+    }
+
     public function archivos(): HasMany
     {
         return $this->hasMany(RegistrarArchivoModel::class);

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Exhorto;
 use App\Models\RegistrarExhortoModel;
 use App\Models\RegistrarArchivoModel;
 
-use App\Http\Controllers\Tools\Mongo;
 use App\Http\Controllers\Tools\Client;
 use App\Http\Controllers\Tools\Archivo;
 
@@ -49,8 +48,8 @@ class Exhorto
     {
         $registrar = new RegistrarExhortoModel();
         $registrar->type = $type;
-        $registrar->from = Mongo::objectId($from->id);
-        $registrar->to = Mongo::objectId($to->id);
+        $registrar->from = $from->id;
+        $registrar->to = $to->id;
         $registrar->request = $request->all();
         $registrar->response = $response;
         $registrar->save();

@@ -46,7 +46,7 @@ class Evaluate
      */
     public static function exhortoFromIdentify($identify, $exhortoOrigenId)
     {
-        return RegistrarExhortoModel::where('from', Mongo::objectId($identify->id))
+        return RegistrarExhortoModel::where('from', $identify->id)
             ->where('request.exhortoOrigenId', $exhortoOrigenId)
             ->where('response.success', true)
             ->firstOr(function () use ($identify, $exhortoOrigenId) {
@@ -75,7 +75,7 @@ class Evaluate
      */
     public static function exhortoToIdentify($identify, $exhortoOrigenId)
     {
-        return RegistrarExhortoModel::where('to', Mongo::objectId($identify->id))
+        return RegistrarExhortoModel::where('to', $identify->id)
             ->where('request.exhortoOrigenId', $exhortoOrigenId)
             ->where('response.success', true)
             ->firstOr(function () use ($identify, $exhortoOrigenId) {
@@ -108,7 +108,7 @@ class Evaluate
         $registroArchivo = RegistrarArchivoModel::where('response.data.acuse.folioSeguimiento', $folioSeguimiento)
             ->where('response.success', true)
             ->whereHas('registro_exhorto', function ($query) use ($identify) {
-                $query->where('from', Mongo::objectId($identify->id));
+                $query->where('from', $identify->id);
             })
             ->firstOr(function () use ($folioSeguimiento, $identify) {
                 throw new RecordNotFoundException(
@@ -140,7 +140,7 @@ class Evaluate
      */
     public static function respuestaExhortoToIdentify($identify, $exhortoOrigenId, $respuestaOrigenId)
     {
-        $previousExhorto = RegistrarExhortoModel::where('to', Mongo::objectId($identify->id))
+        $previousExhorto = RegistrarExhortoModel::where('to', $identify->id)
             ->where('request.exhortoOrigenId', $exhortoOrigenId)
             ->where('response.success', true)
             ->firstOr(function () use ($identify, $exhortoOrigenId) {

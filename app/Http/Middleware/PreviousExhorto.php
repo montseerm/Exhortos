@@ -28,7 +28,7 @@ class PreviousExhorto
     {
         $estado = EstadoModel::where('tokens.identity', $request->header('X-API-Key'))->first();
 
-        $previusExhorto = RegistrarExhortoModel::where('from', Mongo::objectId($estado->id))
+        $previusExhorto = RegistrarExhortoModel::where('from', $estado->id)
             ->where('request.exhortoOrigenId', $request->exhortoOrigenId)
             ->where('response.success', true)
             ->exists();

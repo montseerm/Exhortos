@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Livewire;
+
+use Livewire\Component;
+
+use App\Http\Controllers\ExhortosController;
+
+class FormSearchExhortos extends Component
+{
+    public $servicios;
+
+    public $estados;
+
+    public $type;
+
+    public $identityFrom;
+
+    public $catalogFrom;
+
+    public $from;
+
+    public $identityTo;
+
+    public $catalogTo;
+
+    public $to;
+
+    public $date;
+
+    public $status;
+
+    public function mount()
+    {
+        $this->type = '';
+        $this->identityFrom = '';
+        $this->from = '';
+        $this->identityTo = '';
+        $this->to = '';
+        $this->date = '';
+        $this->status = '';
+
+        $this->catalogFrom = [];
+        $this->catalogTo = [];
+        $this->estados = $this->estados();
+        $this->servicios = $this->servicios();
+    }
+
+    public function updatedIdentityFrom()
+    {
+        $this->updateCatalogs('from', $this->identityFrom);
+    }
+
+    public function updatedIdentityTo()
+    {
+        $this->updateCatalogs('to', $this->identityTo);
+    }
+
+    private function updateCatalogs($direction, $identity)
+    {
+        if ($identity === 'Estado') {
+            $this->setCatalogs($direction, 'Servicio', $this->estados, $this->servicios);
+        } elseif ($identity === 'Servicio') {
+            $this->setCatalogs($direction, 'Estado', $this->servicios, $this->estados);
+        } else {
+            $this->resetCatalogs();
+        }
+    }
+
+    private function setCatalogs($direction, $opposite, $currentCatalog, $oppositeCatalog)
+    {
+        if ($direction === 'from') {
+            $this->identityTo = $opposite;
+            $this->catalogFrom = $currentCatalog;
+            $this->catalogTo = $oppositeCatalog;
+        } else {
+            $this->identityFrom = $opposite;
+            $this->catalogFrom = $oppositeCatalog;
+            $this->catalogTo = $currentCatalog;
+        }
+
+        $this->from = '';
+        $this->to = '';
+    }
+
+    private function resetCatalogs()
+    {
+        $this->identityFrom = '';
+        $this->identityTo = '';
+        $this->catalogFrom = [];
+        $this->catalogTo = [];
+        $this->from = '';
+        $this->to = '';
+    }
+
+    public function estados()
+    {
+        $exhortosController = new ExhortosController();
+
+        return $exhortosController->estados();
+    }
+
+    public function servicios()
+    {
+        $exhortosController = new ExhortosController();
+
+        return $exhortosController->servicios();
+    }
+
+    public function search()
+    {
+        $this->dispatch('search', type: $this->type, from: $this->from, to: $this->to, date: $this->date, status: $this->status);
+    }
+
+    public function render()
+    {
+        return view('livewire.form-search-exhortos');
+    }
+}

@@ -15,4 +15,14 @@ class EstadoModel extends Model
         'tokens',
         'urls',
     ];
+
+    public function exhortosEnviados()
+    {
+        return $this->hasMany(RegistrarExhortoModel::class, 'to');
+    }
+
+    public function exhortosRecibidos()
+    {
+        return $this->hasMany(RegistrarExhortoModel::class, 'from');
+    }
 }
