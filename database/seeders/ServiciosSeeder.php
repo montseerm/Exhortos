@@ -13,6 +13,6 @@ class ServiciosSeeder extends Seeder
      */
     public function run(): void
     {
-        Excel::import(new ServiciosImport, 'Servicios.xlsx');
+        Excel::import(new ServiciosImport, 'Servicios.xlsx', 'public');
     }
 }
