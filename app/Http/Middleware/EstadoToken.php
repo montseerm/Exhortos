@@ -27,7 +27,6 @@ class EstadoToken
         if (!EstadoModel::where('tokens.identity', $request->header('X-API-Key'))->first()) {
             return $this->message->error('No autorizado', 401, ['Token inválido']);
         }
-
         return $next($request);
     }
 }

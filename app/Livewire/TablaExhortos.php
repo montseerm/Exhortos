@@ -3,21 +3,43 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use Livewire\Attributes\On;
 use Livewire\WithPagination;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
-
 use App\Http\Controllers\ExhortosController;
 
 class TablaExhortos extends Component
 {
     use WithPagination;
 
-    #[Computed]
+    public $type = '';
+    public $from = '';
+    public $to = '';
+    public $date = '';
+    public $status = '';
+
     #[On('search')]
-    public function exhortos($type = '', $from = '', $to = '', $date = '', $status = '')
+    public function search($type, $from, $to, $date, $status)
     {
-        $exhortosController = new ExhortosController($type, $from, $to, $date, $status);
+        $this->type = $type;
+        $this->from = $from;
+        $this->to = $to;
+        $this->date = $date;
+        $this->status = $status;
+
+        $this->resetPage();
+    }
+
+    #[Computed]
+    public function exhortos()
+    {
+        $exhortosController = new ExhortosController(
+            $this->type,
+            $this->from,
+            $this->to,
+            $this->date,
+            $this->status
+        );
 
         return $exhortosController->exhortos();
     }

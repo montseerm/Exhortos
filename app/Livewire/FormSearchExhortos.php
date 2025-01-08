@@ -9,25 +9,15 @@ use App\Http\Controllers\ExhortosController;
 class FormSearchExhortos extends Component
 {
     public $servicios;
-
     public $estados;
-
     public $type;
-
     public $identityFrom;
-
     public $catalogFrom;
-
     public $from;
-
     public $identityTo;
-
     public $catalogTo;
-
     public $to;
-
     public $date;
-
     public $status;
 
     public function mount()
@@ -109,7 +99,13 @@ class FormSearchExhortos extends Component
 
     public function search()
     {
-        $this->dispatch('search', type: $this->type, from: $this->from, to: $this->to, date: $this->date, status: $this->status);
+        $type = $this->type;
+        $from = $this->from;
+        $to = $this->to;
+        $date = $this->date;
+        $status = $this->status == 'success' ? true : ($this->status == 'error' ? false : '');
+
+        $this->dispatch('search', type: $type, from: $from, to: $to, date: $date, status: $status);
     }
 
     public function render()

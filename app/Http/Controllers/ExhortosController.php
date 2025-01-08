@@ -71,11 +71,11 @@ class ExhortosController
             $exhortos->whereDate('created_at', $this->date);
         }
 
-        // if ($this->status) {
-        //     $exhortos->where('status', $this->status);
-        // }
+        if ($this->status !== '') {
+            $exhortos->where('response.success', $this->status);
+        }
 
-        return $exhortos->paginate(2);
+        return $exhortos->paginate(10);
     }
 
     public function estados()

@@ -8,7 +8,7 @@
                     aria-controls="accordionItemOne" @click="isExpanded = ! isExpanded"
                     :class="isExpanded ? 'text-onSurfaceStrong font-bold'  : 'text-onSurface font-medium'"
                     :aria-expanded="isExpanded ? 'true' : 'false'">
-                    Búsqueda Avanzada
+                    Filtros
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2"
                         stroke="currentColor" class="size-5 shrink-0 transition" aria-hidden="true"
                         :class="isExpanded  ?  'rotate-180'  :  ''">
@@ -131,8 +131,8 @@
                                     <select wire:model.live="status"
                                         class="mt-4 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
                                         <option selected value="">Cualquiera</option>
-                                        <option value="true">Éxito</option>
-                                        <option value="false">Error</option>
+                                        <option value="success">Éxito</option>
+                                        <option value="error">Error</option>
                                     </select>
                                 </div>
                             </div>
