@@ -13,6 +13,6 @@ class EstadosSeeder extends Seeder
      */
     public function run(): void
     {
-        Excel::import(new EstadosImport, 'Estados.xlsx');
+        Excel::import(new EstadosImport, 'Estados.xlsx', 'public');
     }
 }
