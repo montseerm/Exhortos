@@ -12,7 +12,6 @@ class Archivo implements IArchivo
     private $fileBinary;
     private $sha256;
     private $base64;
-    private $gestorDocumental;
 
     public function __construct($file)
     {
@@ -91,7 +90,8 @@ class Archivo implements IArchivo
         $gestorDocumental = new GestorDocumental($this);
         $gestorDocumental->setAreaTsjcdmx('apiExhortos');
         $gestorDocumental->setIdDatoadicional(10);
-        $this->gestorDocumental = $gestorDocumental->send();
+
+        return $gestorDocumental->send();
     }
 
     public function info()

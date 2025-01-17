@@ -13,7 +13,7 @@ class ServiceModel extends Model
         'id',
         'name',
         'key',
-        'token',
+        'tokens',
         'materias',
         'url',
     ];

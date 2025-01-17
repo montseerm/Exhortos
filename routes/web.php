@@ -4,6 +4,7 @@ use App\Interfaces\IMessage;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExhortosController;
+use App\Http\Controllers\TokenLigasController;
 
 Route::middleware([
     'auth:sanctum',
@@ -12,6 +13,7 @@ Route::middleware([
 ])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/exhortos', [ExhortosController::class, 'index'])->name('exhortos.index');
+    Route::get('/token-ligas', [TokenLigasController::class, 'index'])->name('token-ligas.index');
 });
 
 Route::fallback(function (IMessage $message) {
