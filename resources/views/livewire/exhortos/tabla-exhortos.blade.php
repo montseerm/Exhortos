@@ -1,6 +1,6 @@
 <div class="max-w-7xl mx-auto">
     {{-- Form Search --}}
-    @livewire('form-search-exhortos')
+    @livewire('exhortos.form-search-exhortos')
 
     <div class="sm:rounded-lg">
         <div class="grid grid-cols-1">

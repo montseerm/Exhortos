@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Exhortos;
 
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -46,6 +46,6 @@ class TablaExhortos extends Component
 
     public function render()
     {
-        return view('livewire.tabla-exhortos');
+        return view('livewire.exhortos.tabla-exhortos');
     }
 }

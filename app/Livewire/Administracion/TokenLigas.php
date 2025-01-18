@@ -31,7 +31,20 @@ class TokenLigas extends Component
 
     public function updatedIdentityType()
     {
-        $this->idIdentity = '';
+        $this->reset([
+            'idIdentity',
+            'tokenAPI',
+            'tokenIdentidad',
+            'consultar_materias',
+            'registrar_exhorto',
+            'archivo_exhorto',
+            'consultar_exhorto',
+            'respuesta_exhorto',
+            'archivo_respuesta',
+            'actualizar_exhorto',
+            'promocion_exhorto',
+            'archivo_promocion',
+        ]);
 
         switch ($this->identityType) {
             case 'Estado':
@@ -44,6 +57,23 @@ class TokenLigas extends Component
                 $this->identities = [];
                 break;
         }
+    }
+
+    public function updatedIdIdentity()
+    {
+        $this->reset([
+            'tokenAPI',
+            'tokenIdentidad',
+            'consultar_materias',
+            'registrar_exhorto',
+            'archivo_exhorto',
+            'consultar_exhorto',
+            'respuesta_exhorto',
+            'archivo_respuesta',
+            'actualizar_exhorto',
+            'promocion_exhorto',
+            'archivo_promocion',
+        ]);
     }
 
     public function search()

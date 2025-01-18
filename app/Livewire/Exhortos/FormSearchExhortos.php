@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Exhortos;
 
 use Livewire\Component;
 
@@ -110,6 +110,6 @@ class FormSearchExhortos extends Component
 
     public function render()
     {
-        return view('livewire.form-search-exhortos');
+        return view('livewire.exhortos.form-search-exhortos');
     }
 }

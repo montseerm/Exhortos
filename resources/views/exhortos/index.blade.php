@@ -77,6 +77,6 @@
         </div>
 
         <div class="mt-6">
-            @livewire('tabla-exhortos')
+            @livewire('exhortos.tabla-exhortos')
         </div>
 </x-app-layout>
