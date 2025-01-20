@@ -29,6 +29,13 @@ class TokenLigas extends Component
     public $promocion_exhorto = '';
     public $archivo_promocion = '';
 
+    protected $TokenLigasController;
+
+    public function __construct()
+    {
+        $this->TokenLigasController = new TokenLigasController();
+    }
+
     public function updatedIdentityType()
     {
         $this->reset([
@@ -46,17 +53,7 @@ class TokenLigas extends Component
             'archivo_promocion',
         ]);
 
-        switch ($this->identityType) {
-            case 'Estado':
-                $this->identities = TokenLigasController::estados();
-                break;
-            case 'Servicio':
-                $this->identities = TokenLigasController::servicios();
-                break;
-            default:
-                $this->identities = [];
-                break;
-        }
+        $this->identities = $this->TokenLigasController->catalog($this->identityType);
     }
 
     public function updatedIdIdentity()
@@ -80,14 +77,7 @@ class TokenLigas extends Component
     {
         $this->validate();
 
-        switch ($this->identityType) {
-            case 'Estado':
-                $identity = TokenLigasController::findEstado($this->idIdentity);
-                break;
-            case 'Servicio':
-                $identity = TokenLigasController::findService($this->idIdentity);
-                break;
-        }
+        $identity = $this->TokenLigasController->find($this->idIdentity, $this->identityType);
 
         $this->assignTokensAndUrls($identity);
     }
@@ -127,14 +117,7 @@ class TokenLigas extends Component
             ],
         ];
 
-        switch ($this->identityType) {
-            case 'Estado':
-                TokenLigasController::updateEstado($this->idIdentity, $data);
-                break;
-            case 'Servicio':
-                TokenLigasController::updateService($this->idIdentity, $data);
-                break;
-        }
+        $this->TokenLigasController->update($this->idIdentity, $data, $this->identityType);
     }
 
     public function render()

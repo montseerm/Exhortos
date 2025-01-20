@@ -12,33 +12,28 @@ class TokenLigasController
         return view('administracion.token-ligas');
     }
 
-    public static function estados()
+    private function chooseModel($identityType)
     {
-        return EstadoModel::select('id', 'name')->get();
+        switch ($identityType) {
+            case 'Estado':
+                return new EstadoModel();
+            case 'Servicio':
+                return new ServiceModel();
+        }
     }
 
-    public static function servicios()
+    public function catalog($identityType)
     {
-        return ServiceModel::select('id', 'name')->get();
+        return $this->chooseModel($identityType)->select('id', 'name')->get();
     }
 
-    public static function findEstado($id)
+    public function find($id, $identityType)
     {
-        return EstadoModel::find($id);
+        return $this->chooseModel($identityType)->find($id);
     }
 
-    public static function findService($id)
+    public function update($id, $data, $identityType)
     {
-        return ServiceModel::find($id);
-    }
-
-    public static function updateEstado($id, $data)
-    {
-        return EstadoModel::find($id)->update($data);
-    }
-
-    public static function updateService($id, $data)
-    {
-        return ServiceModel::find($id)->update($data);
+        return $this->chooseModel($identityType)->find($id)->update($data);
     }
 }
