@@ -108,7 +108,7 @@
                                 </td>
                                 @endif
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <a href="#">
+                                    <a href="{{ route('exhortos.show', $exhorto->id) }}">
                                         <button
                                             class="w-14 h-8 p-3 text-center text-white transition bg-teal-700 rounded-full shadow ripple hover:shadow-lg hover:bg-teal-600 focus:outline-none flex items-center justify-center">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"

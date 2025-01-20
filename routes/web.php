@@ -13,6 +13,7 @@ Route::middleware([
 ])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/exhortos', [ExhortosController::class, 'index'])->name('exhortos.index');
+    Route::get('/exhortos/{id}', [ExhortosController::class, 'show'])->name('exhortos.show');
     Route::get('/token-ligas', [TokenLigasController::class, 'index'])->name('token-ligas.index');
 });
 

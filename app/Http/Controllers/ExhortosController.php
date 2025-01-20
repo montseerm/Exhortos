@@ -36,6 +36,13 @@ class ExhortosController
         ));
     }
 
+    public function show($id)
+    {
+        $exhorto = RegistrarExhortoModel::with(['fromEstado', 'fromService', 'toEstado', 'toService', 'archivos', 'respuestas'])->findOrFail($id);
+
+        return view('exhortos.show', compact('exhorto'));
+    }
+
     public function totalRegistros()
     {
         return RegistrarExhortoModel::count();
