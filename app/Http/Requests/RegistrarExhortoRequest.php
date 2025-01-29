@@ -50,7 +50,7 @@ class RegistrarExhortoRequest extends FormRequest
             'partes.*.apellidoMaterno' => 'nullable|string|max:200',
             'partes.*.genero' => 'nullable|string',
             'partes.*.esPersonaMoral' => 'required|boolean',
-            'partes.*.tipoParte' => 'required|integer|in:0,1,2,30',
+            'partes.*.tipoParte' => 'required|integer|in:0,1,2',
             'partes.*.tipoParteNombre' => 'nullable|string',
             'fojas' => 'required|integer|min:0|max:99999',
             'diasResponder' => 'required|integer|min:0|max:99999',
