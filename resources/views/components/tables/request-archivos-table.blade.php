@@ -27,10 +27,10 @@
                     {{ $archivo['nombreArchivo'] }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo['hashSha1'] }}
+                    {{ isset($archivo['hashSha1']) ? $archivo['hashSha1'] : '' }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo['hashSha256'] }}
+                    {{ isset($archivo['hashSha256']) ? $archivo['hashSha256'] : '' }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     {{ $archivo['tipoDocumento']}}

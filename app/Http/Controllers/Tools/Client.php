@@ -27,7 +27,8 @@ class Client
 
     public function validate()
     {
-        if (empty($this->url) || !filter_var($this->url, FILTER_VALIDATE_URL)) {
+        // if (empty($this->url) || !filter_var($this->url, FILTER_VALIDATE_URL)) {
+        if (empty($this->url)) {
             throw new UrlException('URL inválida o no disponible', [
                 'url' => $this->url
             ]);
