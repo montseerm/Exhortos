@@ -1,15 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Middleware\PreviousExhorto;
 use App\Http\Controllers\SendController;
 use App\Http\Controllers\ReceiveController;
 use App\Http\Controllers\CatalogosController;
 
 Route::controller(CatalogosController::class)->group(function () {
-    Route::get('estado/catalogo/materias', 'materiasServices')->name('estado.catalogo.materias');
-    Route::get('service/catalogo/materias/{id}', 'materiasByEstado')->name('service.catalogo.materias');
-    Route::get('service/catalogo/estados', 'estados')->name('estado.catalogo.estados');
+    Route::get('estado/catalogo/materias', 'materiasServices')->name('estado.catalogo.materias')->middleware('EstadoToken');
+    Route::get('service/catalogo/materias/{id}', 'materiasByEstado')->name('service.catalogo.materias')->middleware('ServicioToken');
+    Route::get('service/catalogo/estados', 'estados')->name('estado.catalogo.estados')->middleware('ServicioToken');
 });
 
 Route::controller(SendController::class)->middleware('ServicioToken')->group(function () {
@@ -25,7 +24,7 @@ Route::controller(SendController::class)->middleware('ServicioToken')->group(fun
 
 Route::controller(ReceiveController::class)->middleware('EstadoToken')->group(function () {
     Route::get('estado/exhorto/consultar/{folioSeguimiento}', 'consultarExhorto')->name('recibir.exhorto.consultar');
-    Route::post('estado/exhorto/registrar', 'registrarExhorto')->name('recibir.exhorto.registrar')->middleware(PreviousExhorto::class);
+    Route::post('estado/exhorto/registrar', 'registrarExhorto')->name('recibir.exhorto.registrar');
     Route::post('estado/exhorto/registrar/archivo', 'archivoExhorto')->name('recibir.exhorto.registrar.archivo');
     Route::post('estado/exhorto/actualizar', 'actualizarExhorto')->name('recibir.exhorto.actualizar');
     Route::post('estado/exhorto/respuesta', 'respuestaExhorto')->name('recibir.exhorto.respuesta');

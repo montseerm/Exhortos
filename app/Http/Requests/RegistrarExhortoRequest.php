@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
-use App\Rules\MateriaClaveRule;
+use App\Rules\PreviousExhorto;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -33,7 +33,8 @@ class RegistrarExhortoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'exhortoOrigenId' => 'required|string|max:200',
+            // 'exhortoOrigenId' => 'required|string|max:200',
+            'exhortoOrigenId' => ['required', 'string', 'max:200', new PreviousExhorto()],
             'municipioDestinoId' => 'required|integer|min:0|max:9999',
             'materiaClave' => 'required|string',
             'estadoOrigenId' => 'required|integer',
