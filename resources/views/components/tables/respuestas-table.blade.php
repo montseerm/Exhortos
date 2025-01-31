@@ -40,7 +40,7 @@
                     {{ $respuesta->created_at->format('d/m/Y') }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{-- @livewire('exhortos.show-archivos-exhortos', ['archivo' => $archivo], key($archivo->id)) --}}
+                    @livewire('exhortos.show-respuesta-exhorto', ['archivo' => $respuesta], key($respuesta->id))
                 </td>
             </tr>
             @empty
