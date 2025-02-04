@@ -33,7 +33,6 @@ class RegistrarExhortoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // 'exhortoOrigenId' => 'required|string|max:200',
             'exhortoOrigenId' => ['required', 'string', 'max:200', new PreviousExhorto()],
             'municipioDestinoId' => 'required|integer|min:0|max:9999',
             'materiaClave' => 'required|string',

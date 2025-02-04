@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Interfaces\IMessage;
+
 use App\Models\EstadoModel;
 use App\Models\ServiceModel;
 
@@ -20,15 +22,21 @@ use App\Http\Requests\PromocionExhortoRequest;
 use App\Http\Requests\ArchivoPromocionRequest;
 use App\Http\Requests\ActualizarExhortoRequest;
 
+use Illuminate\Http\Exceptions\HttpResponseException;
+
 class SendController
 {
     private $servicio;
     private $estado;
 
-    public function __construct(Request $request)
+    public function __construct(Request $request, IMessage $iMessage)
     {
         $this->servicio = ServiceModel::where('tokens.identity', $request->header('X-API-Key'))->first();
-        $this->estado = EstadoModel::where('id', $request->header('Estado-Destino'))->first();
+        $this->estado = EstadoModel::where('id', $request->header('Estado-Destino'))->firstOr(function () use ($iMessage) {
+            throw new HttpResponseException(
+                $iMessage->error('No se establecio un estado destino.', 400)
+            );
+        });
     }
 
     /**

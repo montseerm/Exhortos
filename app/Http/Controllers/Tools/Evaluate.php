@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Tools;
 use App\Models\ServiceModel;
 use App\Models\RegistrarExhortoModel;
 use App\Models\RegistrarArchivoModel;
-use App\Http\Controllers\Tools\Mongo;
 use App\Exceptions\RecordNotFoundException;
 
 class Evaluate
