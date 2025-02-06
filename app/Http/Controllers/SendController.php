@@ -28,15 +28,13 @@ class SendController
 {
     private $servicio;
     private $estado;
+    private $iMessage;
 
     public function __construct(Request $request, IMessage $iMessage)
     {
+        $this->iMessage = $iMessage;
         $this->servicio = ServiceModel::where('tokens.identity', $request->header('X-API-Key'))->first();
-        $this->estado = EstadoModel::where('id', $request->header('Estado-Destino'))->firstOr(function () use ($iMessage) {
-            throw new HttpResponseException(
-                $iMessage->error('No se establecio un estado destino.', 400)
-            );
-        });
+        $this->estado = EstadoModel::where('id', $request->header('Estado-Destino'))->first();
     }
 
     /**
@@ -51,6 +49,12 @@ class SendController
     {
         $fromServicio = $this->servicio;
         $toEstado = $this->estado;
+
+        if ($toEstado == null) {
+            throw new HttpResponseException(
+                $this->iMessage->error('El estado destino no existe.', 404)
+            );
+        }
 
         $exhorto = new Exhorto();
         return $exhorto->registrarExhorto($type, $fromServicio, $toEstado, $request);

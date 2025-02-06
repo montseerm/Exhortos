@@ -15,6 +15,7 @@
         </x-slot:header>
 
         <x-slot:body>
+            @if(is_array($array))
             @forelse($array as $campo => $valor)
             <tr class="border-t hover:bg-gray-50">
                 <td class="px-6 py-4 whitespace-nowrap">
@@ -33,6 +34,15 @@
                 </td>
             </tr>
             @endforelse
+            @else
+            <tr>
+                <td colspan="8" class="px-6 py-6 text-center whitespace-nowrap bg-gray-50">
+                    <div class="text-gray-500 text-base font-semibold">
+                        No hay datos para mostrar
+                    </div>
+                </td>
+            </tr>
+            @endif
         </x-slot:body>
     </x-tables.table-layout>
 </div>

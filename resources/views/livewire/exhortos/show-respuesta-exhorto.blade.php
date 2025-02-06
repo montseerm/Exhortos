@@ -11,17 +11,12 @@
     <!-- Modal -->
     <x-dialog-modal wire:model="showModal">
         <x-slot name="title">
-            {{-- Información del Archivo --}}
+            {{-- Información de la respuesta --}}
         </x-slot>
 
         <x-slot name="content">
-            {{--
-            <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Response" :array="$response" />
-            <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Response: Archivo"
-                :array="$responseDataArchivo" />
-            <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Response: Acuse"
-                :array="$responseDataAcuse" />
-            <x-tables.dinamic-table title="Response: Error" :array="$responseError" /> --}}
+            <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Request" :array="$request" />
+            <x-tables.request-archivos-table title="Request: Archivos" :archivos="$exhorto->request['archivos']" />
         </x-slot>
 
         <x-slot name="footer">

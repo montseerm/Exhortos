@@ -13,7 +13,7 @@ class DinamicTable extends Component
      */
     public function __construct(
         public string $title,
-        public array $array,
+        public mixed $array,
     ) {}
 
     /**
