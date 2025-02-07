@@ -83,9 +83,9 @@ class Client
         //Código de respuesta es 200, 300 o 400, retornamos el JSON
         if ($response->successful() || $response->clientError()) {
             if ($response->json()) {
-                $responseMessage = $response->json();
+                return $response->json();
             } else {
-                $responseMessage = $response->body();
+                return $response->body();
             }
         }
 
