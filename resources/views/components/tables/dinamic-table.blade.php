@@ -1,4 +1,4 @@
-<div {{ $attributes->merge(['class' => '']) }}>
+<div>
     <x-tables.table-layout>
         <x-slot:title>
             {{ $title }}
