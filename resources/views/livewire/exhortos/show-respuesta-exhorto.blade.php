@@ -16,7 +16,8 @@
 
         <x-slot name="content">
             <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Request" :array="$request" />
-            <x-tables.request-archivos-table title="Request: Archivos" :archivos="$exhorto->request['archivos']" />
+            {{--
+            <x-tables.request-archivos-table title="Request: Archivos" :archivos="$exhorto->request['archivos']" /> --}}
         </x-slot>
 
         <x-slot name="footer">
