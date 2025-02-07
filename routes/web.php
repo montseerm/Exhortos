@@ -15,6 +15,7 @@ Route::middleware([
     Route::get('/exhortos', [ExhortosController::class, 'index'])->name('exhortos.index');
     Route::get('/exhortos/{id}', [ExhortosController::class, 'show'])->name('exhortos.show');
     Route::get('/token-ligas', [TokenLigasController::class, 'index'])->name('token-ligas.index');
+    Route::redirect('/', '/login');
 });
 
 Route::fallback(function (IMessage $message) {
