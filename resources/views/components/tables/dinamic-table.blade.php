@@ -1,4 +1,4 @@
-<div>
+<div {{ $attributes->merge(['class' => 'overflow-x-auto']) }}>
     <x-tables.table-layout>
         <x-slot:title>
             {{ $title }}
