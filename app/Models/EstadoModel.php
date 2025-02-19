@@ -13,7 +13,7 @@ class EstadoModel extends Model
         'id',
         'name',
         'tokens',
-        'urls',
+        'url',
     ];
 
     public function exhortosEnviados()

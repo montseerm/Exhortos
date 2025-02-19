@@ -12,9 +12,8 @@ class ServiceModel extends Model
     protected $fillable = [
         'id',
         'name',
-        'key',
         'tokens',
-        'materias',
         'url',
+        'materias',
     ];
 }
