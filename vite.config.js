@@ -9,6 +9,7 @@ export default defineConfig({
                 "resources/js/app.js",
                 "resources/js/charts/main.js",
                 "resources/images/logo_pj.jpg",
+                "resources/images/pj_icono-05.png",
             ],
             refresh: true,
         }),
