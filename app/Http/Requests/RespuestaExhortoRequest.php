@@ -42,8 +42,8 @@ class RespuestaExhortoRequest extends FormRequest
             'observaciones' => 'nullable|string|max:500',
             'archivos' => 'required|array',
             'archivos.*.nombreArchivo' => 'required|string',
-            'archivos.*.hashSha1' => 'string|size:40',
-            'archivos.*.hashSha256' => 'string|size:64',
+            'archivos.*.hashSha1' => 'nullable|string|size:40',
+            'archivos.*.hashSha256' => 'nullable|string|size:64',
             'archivos.*.tipoDocumento' => 'required|integer|in:1,2,3',
         ];
     }
