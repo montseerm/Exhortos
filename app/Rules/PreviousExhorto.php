@@ -27,7 +27,7 @@ class PreviousExhorto implements ValidationRule
             ?? ServiceModel::where('tokens.identity', $identity)->value('id');
 
         if (!$from) {
-            return; // No hay un 'from', así que no tiene sentido continuar
+            $fail("No se encontró ninguna entidad con el token proporcionado");
         }
 
         // Verificar si el exhorto ya fue registrado

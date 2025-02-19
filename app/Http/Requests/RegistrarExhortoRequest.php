@@ -52,6 +52,8 @@ class RegistrarExhortoRequest extends FormRequest
             'partes.*.esPersonaMoral' => 'required|boolean',
             'partes.*.tipoParte' => 'required|integer|in:0,1,2',
             'partes.*.tipoParteNombre' => 'nullable|string',
+            'partes.*.correoElectronico' => 'nullable|string|max:200',
+            'partes.*.telefono' => 'nullable|string|max:20',
             'fojas' => 'required|integer|min:0|max:99999',
             'diasResponder' => 'required|integer|min:0|max:99999',
             'tipoDiligenciacionNombre' => 'nullable|string',
@@ -62,6 +64,17 @@ class RegistrarExhortoRequest extends FormRequest
             'archivos.*.hashSha1' => 'string|size:40',
             'archivos.*.hashSha256' => 'string|size:64',
             'archivos.*.tipoDocumento' => 'required|integer|in:1,2,3',
+            // 'promoventes' => 'required|array', // Descomentar si se requiere que sea obligatorio
+            'promoventes' => 'nullable|array',
+            'promoventes.*.nombre' => 'required|string|max:240',
+            'promoventes.*.apellidoPaterno' => 'nullable|string|max:200',
+            'promoventes.*.apellidoMaterno' => 'nullable|string|max:200',
+            'promoventes.*.genero' => 'nullable|string',
+            'promoventes.*.esPersonaMoral' => 'required|boolean',
+            'promoventes.*.tipoParte' => 'required|integer|in:0,1,2',
+            'promoventes.*.tipoParteNombre' => 'nullable|string',
+            'promoventes.*.correoElectronico' => 'nullable|string|max:200',
+            'promoventes.*.telefono' => 'nullable|string|max:20',
         ];
     }
 
