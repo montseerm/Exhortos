@@ -89,7 +89,7 @@
                             <div class="w-full">
                                 <div
                                     class="text-left text-sm font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
-                                    <label for="type" class="">
+                                    <label for="type">
                                         Tipo de Exhorto
                                     </label>
                                 </div>
@@ -107,7 +107,7 @@
                             <div class="w-full">
                                 <div
                                     class="text-left text-sm font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
-                                    <label for="type" class="">
+                                    <label for="type">
                                         Fecha
                                     </label>
                                 </div>
@@ -122,7 +122,7 @@
                             <div class="w-full">
                                 <div
                                     class="text-left text-sm font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
-                                    <label for="type" class="">
+                                    <label for="type">
                                         Estatus
                                     </label>
                                 </div>

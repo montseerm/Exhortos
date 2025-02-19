@@ -123,7 +123,7 @@
 
             {{-- Consultar Materias --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="consultar_materias" class="leading-7 text-sm text-gray-600">
                         Consultar Materias
                     </label>
@@ -137,7 +137,7 @@
 
             {{-- Registrar Exhorto --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="registrar_exhorto" class="leading-7 text-sm text-gray-600">
                         Registrar Exhorto
                     </label>
@@ -151,7 +151,7 @@
 
             {{-- Archivo Exhorto --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="archivo_exhorto" class="leading-7 text-sm text-gray-600">
                         Registrar Archivo Exhorto
                     </label>
@@ -165,7 +165,7 @@
 
             {{-- Consultar Exhorto --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="consultar_exhorto" class="leading-7 text-sm text-gray-600">
                         Consultar Exhorto
                     </label>
@@ -179,7 +179,7 @@
 
             {{-- Respuesta Exhorto --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="respuesta_exhorto" class="leading-7 text-sm text-gray-600">
                         Respuesta Exhorto
                     </label>
@@ -193,7 +193,7 @@
 
             {{-- Archivo Respuesta --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="archivo_respuesta" class="leading-7 text-sm text-gray-600">
                         Respuesta Exhorto Archivo
                     </label>
@@ -207,7 +207,7 @@
 
             {{-- Actualizar Exhorto --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="actualizar_exhorto" class="leading-7 text-sm text-gray-600">
                         Registrar Actualizar Exhorto
                     </label>
@@ -221,7 +221,7 @@
 
             {{-- Promoción Exhorto --}}
             <div class="w-full">
-                <div class="">
+                <div>
                     <label for="promocion_exhorto" class="leading-7 text-sm text-gray-600">
                         Registrar Promoción Exhorto
                     </label>
@@ -235,7 +235,7 @@
 
             {{-- Archivo Promoción --}}
             <div class="sm:col-span-2">
-                <div class="">
+                <div>
                     <label for="archivo_promocion" class="leading-7 text-sm text-gray-600">
                         Registrar Archivo Promoción
                     </label>
