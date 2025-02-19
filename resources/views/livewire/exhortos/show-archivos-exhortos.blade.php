@@ -20,7 +20,7 @@
                 :array="$responseDataArchivo" />
             <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Response: Acuse"
                 :array="$responseDataAcuse" />
-            <x-tables.dinamic-table title="Response: Error" :array="$responseError" />
+            <x-tables.dinamic-table class="" title="Response: Error" :array="$responseError" />
         </x-slot>
 
         <x-slot name="footer">

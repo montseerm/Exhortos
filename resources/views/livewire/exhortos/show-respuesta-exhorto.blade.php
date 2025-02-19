@@ -18,7 +18,7 @@
             <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Request" :array="$request" />
             <x-tables.dinamic-table class="mb-6" title=" Response" :array="$response" />
             <x-tables.dinamic-table class="mb-6" title="Response: Data" :array="$responseData" />
-            <x-tables.dinamic-table title="Response: Error" :array="$responseError" />
+            <x-tables.dinamic-table class="" title="Response: Error" :array="$responseError" />
         </x-slot>
 
         <x-slot name="footer">

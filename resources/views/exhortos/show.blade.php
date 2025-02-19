@@ -93,7 +93,7 @@
                 <div class="w-full px-2">
                     <div class="bg-white shadow-xl rounded-2xl p-4">
                         <div class="flex flex-row gap-4">
-                            <x-tables.dinamic-table title="Request" :array="$exhorto->request" />
+                            <x-tables.dinamic-table class="" title="Request" :array="$exhorto->request" />
                         </div>
                     </div>
                 </div>
@@ -102,17 +102,18 @@
                 <div class="w-full flex flex-col gap-4">
                     {{-- Response General --}}
                     <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.dinamic-table title="Response" :array="$exhorto->response" />
+                        <x-tables.dinamic-table class="" title="Response" :array="$exhorto->response" />
                     </div>
 
                     {{-- Response Errors --}}
                     <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.dinamic-table title="Response: Errors" :array="$exhorto->response['errors']" />
+                        <x-tables.dinamic-table class="" title="Response: Errors"
+                            :array="$exhorto->response['errors']" />
                     </div>
 
                     {{-- Response Data --}}
                     <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.dinamic-table title="Response: Data" :array="$exhorto->response['data']" />
+                        <x-tables.dinamic-table class="" title="Response: Data" :array="$exhorto->response['data']" />
                     </div>
                 </div>
             </div>
