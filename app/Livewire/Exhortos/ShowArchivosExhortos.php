@@ -25,9 +25,9 @@ class ShowArchivosExhortos extends Component
     public function openModal()
     {
         $this->response = $this->archivo->response;
-        $this->responseDataArchivo = $this->response['data']['archivo'];
-        $this->responseDataAcuse = $this->response['data']['acuse'];
-        $this->responseError = $this->response['errors'];
+        $this->responseDataArchivo = isset($this->response['data']['archivo']) ? $this->response['data']['archivo'] : [];
+        $this->responseDataAcuse = isset($this->response['data']['acuse']) ? $this->response['data']['acuse'] : [];
+        $this->responseError = isset($this->response['error']) ? $this->response['error'] : [];
         $this->showModal = true;
     }
 
