@@ -45,7 +45,12 @@
                             class="text-xl tracking-wider text-gray-900 font-sans font-semibold leading-normal uppercase">
                             Para:
                         </h2>
-                        <span class="text-gray-500 text-sm">ID: {{ $exhorto->id }}</span>
+                        {{-- @dd($exhorto) --}}
+                        @if($exhorto->type == 'receive')
+                        <span class="text-gray-500 text-sm">ID: {{ $exhorto->toService->id }}</span>
+                        @else
+                        <span class="text-gray-500 text-sm">ID: {{ $exhorto->toEstado->id }}</span>
+                        @endif
                     </div>
                     <!-- Contenido con el nombre del estado o servicio -->
                     @if($exhorto->type == 'receive')
@@ -83,7 +88,10 @@
 
             {{-- Título: Método: Registrar Exhorto --}}
             <h2 class="p-3 mb-4 text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
-                Método: Registrar Exhorto
+                <div class="flex flex-row justify-between">
+                    <p> Método: Registrar Exhorto</p>
+                    <span class="text-gray-500 text-sm">ID: {{ $exhorto->id }}</span>
+                </div>
             </h2>
 
             {{-- Request y Response --}}
@@ -156,7 +164,7 @@
     </div>
 
     {{-- Proceso: Respuesta Exhorto --}}
-    <div x-data="{ isExpanded_RespuestaExhorto: true }" class="max-w-7xl mx-auto divide-y divide-slate-300 mb-4">
+    <div x-data="{ isExpanded_RespuestaExhorto: false }" class="max-w-7xl mx-auto divide-y divide-slate-300 mb-4">
         <button id="controlsAccordionItemOne" type="button"
             class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left underline-offset-2 hover:bg-teal-800 focus-visible:bg-teal-800 focus-visible:underline focus-visible:outline-none text-white shadow-xl rounded-md"
             aria-controls="accordionItemOne" @click="isExpanded_RespuestaExhorto = ! isExpanded_RespuestaExhorto"
@@ -188,61 +196,7 @@
                         <x-tables.respuestas-table title="Request" :respuestas="$exhorto->respuestas" />
                     </div>
                 </div>
-
-                {{-- Response --}}
-                {{-- <div class="w-full flex flex-col gap-4">
-                    Response General
-                    <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.dinamic-table title="Response" :array="$exhorto->response" />
-                    </div>
-
-                    Response Errors
-                    <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.dinamic-table title="Response: Errors" :array="$exhorto->response['errors']" />
-                    </div>
-
-                    Response Data
-                    <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.dinamic-table title="Response: Data" :array="$exhorto->response['data']" />
-                    </div>
-                </div> --}}
             </div>
-
-            {{-- Partes --}}
-            {{-- @if(isset($exhorto->request['partes']))
-            <div class="flex flex-row mt-4">
-                <div class="w-full px-2">
-                    <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.partes-table title="Request: Partes" :partes="$exhorto->request['partes']" />
-                    </div>
-                </div>
-            </div>
-            @endif --}}
-
-            {{-- Archivos --}}
-            {{-- <div class="flex flex-row mt-4">
-                <div class="w-full px-2 mb-6">
-                    <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.request-archivos-table title="Request: Archivos"
-                            :archivos="$exhorto->request['archivos']" />
-                    </div>
-                </div>
-            </div> --}}
-
-            {{-- Titulo: Método: Registrar Exhorto Archivo --}}
-            <h2 class="p-3 mb-4 text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
-                Método: Respuesta Exhorto Archivo
-            </h2>
-
-            {{-- Request: Archivos --}}
-            {{-- <div class="flex flex-row">
-                <div class="w-full px-2 mb-4">
-                    <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <x-tables.request-method-archivos-table title="Request: Archivos"
-                            :archivos="$exhorto->archivos" />
-                    </div>
-                </div>
-            </div> --}}
         </div>
     </div>
 </x-app-layout>

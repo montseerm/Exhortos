@@ -15,10 +15,52 @@
         </x-slot>
 
         <x-slot name="content">
-            <x-tables.dinamic-table class="mb-6 border-b-2 border-teal-600" title="Request" :array="$request" />
-            <x-tables.dinamic-table class="mb-6" title=" Response" :array="$response" />
-            <x-tables.dinamic-table class="mb-6" title="Response: Data" :array="$responseData" />
-            <x-tables.dinamic-table title="Response: Error" :array="$responseError" />
+            <section class="border-b-4 mb-4 border-teal-600">
+                <x-tables.dinamic-table title="Request" :array="$request" />
+            </section>
+
+            <section class="border-b-4 pb-4 mb-4 border-teal-600">
+                <div x-data="{ activeSlide: 0, slides: 3, timer: null }"
+                    x-init="timer = setInterval(() => activeSlide = (activeSlide + 1) % slides, 3000)"
+                    class="relative group">
+
+                    <!-- Contenedor del slider -->
+                    <div class="relative overflow-hidden rounded-lg shadow-xl">
+                        <div class="flex transition-transform duration-500 ease-in-out"
+                            :style="`transform: translateX(-${activeSlide * 100}%)`">
+                            <div class="p-3 min-w-full">
+                                <x-tables.dinamic-table class="mb-6" title="Response" :array="$response" />
+                            </div>
+                            <div class="p-3 min-w-full">
+                                <x-tables.dinamic-table class="mb-6" title="Response: Data" :array="$responseData" />
+                            </div>
+                            <div class="p-3 min-w-full">
+                                <x-tables.dinamic-table title="Response: Error" :array="$responseError" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor de botones debajo del slider -->
+                    <div class="flex justify-center mt-4 space-x-2">
+                        <template x-for="i in slides" :key="i">
+                            <button @click="activeSlide = i - 1; clearInterval(timer)"
+                                class="w-3 h-3 rounded-full transition-colors"
+                                :class="activeSlide === i - 1 ? 'bg-gray-800' : 'bg-gray-400'">
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="flex flex-row">
+                    <div class="w-full px-2 mb-4">
+                        <div class="bg-white shadow-xl rounded-2xl p-4">
+                            <x-tables.request-method-archivos-table title="Archivos" :archivos="$respuesta->archivos" />
+                        </div>
+                    </div>
+                </div>
+            </section>
         </x-slot>
 
         <x-slot name="footer">
