@@ -8,8 +8,9 @@
 
     {{-- De - Para --}}
     <div class="max-w-7xl mx-auto">
-        <div class="flex flex-row">
-            <div class="w-full max-w-full px-3 mb-6">
+        <div class="flex flex-col md:flex-row gap-4">
+            {{-- Sección "De" --}}
+            <div class="w-full px-3 mb-6">
                 <div class="relative flex flex-col min-w-0 break-words shadow-xl border-r-4 border-teal-700 p-4">
                     <!-- Título con "De:" e ID -->
                     <div class="flex items-center justify-between pb-3">
@@ -17,55 +18,39 @@
                             class="text-xl tracking-wider text-gray-900 font-sans font-semibold leading-normal uppercase">
                             De:
                         </h2>
-                        @if($exhorto->type == 'receive')
-                        <span class="text-gray-500 text-sm">ID: {{ $exhorto->fromEstado->id }}</span>
-                        @else
-                        <span class="text-gray-500 text-sm">ID: {{ $exhorto->fromService->id }}</span>
-                        @endif
-
+                        <span class="text-gray-500 text-sm">
+                            ID: {{$exhorto->type == 'receive' ? $exhorto->fromEstado->id : $exhorto->fromService->id}}
+                        </span>
                     </div>
                     <!-- Contenido con el nombre del estado o servicio -->
-                    @if($exhorto->type == 'receive')
                     <p class="mb-0 font-sans leading-normal uppercase text-sm">
-                        {{ $exhorto->fromEstado->name }}
+                        {{ $exhorto->type == 'receive' ? $exhorto->fromEstado->name : $exhorto->fromService->name }}
                     </p>
-                    @else
-                    <p class="mb-0 font-sans leading-normal uppercase text-sm">
-                        {{ $exhorto->fromService->name }}
-                    </p>
-                    @endif
                 </div>
             </div>
 
-            <div class="w-full max-w-full px-3 mb-6">
+            {{-- Sección "Para" --}}
+            <div class="w-full px-3 mb-6">
                 <div class="relative flex flex-col min-w-0 break-words shadow-xl border-r-4 border-teal-700 p-4">
-                    <!-- Título con  "Para:" e ID -->
+                    <!-- Título con "Para:" e ID -->
                     <div class="flex items-center justify-between pb-3">
                         <h2
                             class="text-xl tracking-wider text-gray-900 font-sans font-semibold leading-normal uppercase">
                             Para:
                         </h2>
-                        {{-- @dd($exhorto) --}}
-                        @if($exhorto->type == 'receive')
-                        <span class="text-gray-500 text-sm">ID: {{ $exhorto->toService->id }}</span>
-                        @else
-                        <span class="text-gray-500 text-sm">ID: {{ $exhorto->toEstado->id }}</span>
-                        @endif
+                        <span class="text-gray-500 text-sm">
+                            ID: {{$exhorto->type == 'receive' ? $exhorto->toService->id : $exhorto->toEstado->id}}
+                        </span>
                     </div>
                     <!-- Contenido con el nombre del estado o servicio -->
-                    @if($exhorto->type == 'receive')
                     <p class="mb-0 font-sans leading-normal uppercase text-sm">
-                        {{ $exhorto->toService->name }}
+                        {{ $exhorto->type == 'receive' ? $exhorto->toService->name : $exhorto->toEstado->name }}
                     </p>
-                    @else
-                    <p class="mb-0 font-sans leading-normal uppercase text-sm">
-                        {{ $exhorto->toEstado->name }}
-                    </p>
-                    @endif
                 </div>
             </div>
         </div>
     </div>
+
 
     {{-- Proceso: Registrar Exhorto --}}
     <div x-data="{ isExpanded_RegistrarExhorto: false }" class="max-w-7xl mx-auto divide-y divide-slate-300 mb-4">
@@ -88,26 +73,24 @@
 
             {{-- Título: Método: Registrar Exhorto --}}
             <h2 class="p-3 mb-4 text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
-                <div class="flex flex-row justify-between">
-                    <p> Método: Registrar Exhorto</p>
+                <div class="flex flex-col md:flex-row justify-between gap-2">
+                    <p>Método: Registrar Exhorto</p>
                     <span class="text-gray-500 text-sm">ID: {{ $exhorto->id }}</span>
                 </div>
             </h2>
 
-            {{-- Request y Response --}}
-            <div class="flex flex-row">
 
+            {{-- Request y Response --}}
+            <div class="flex flex-col md:flex-row">
                 {{-- Request --}}
-                <div class="w-full px-2">
-                    <div class="bg-white shadow-xl rounded-2xl p-4">
-                        <div class="flex flex-row gap-4">
-                            <x-tables.dinamic-table title="Request" :array="$exhorto->request" />
-                        </div>
+                <div class="w-full md:w-1/2 p-4 overflow-auto">
+                    <div class="bg-white shadow-xl rounded-2xl p-4 h-full">
+                        <x-tables.dinamic-table title="Request" :array="$exhorto->request" />
                     </div>
                 </div>
 
                 {{-- Response --}}
-                <div class="w-full flex flex-col gap-4">
+                <div class="w-full md:w-1/2 flex flex-col gap-4 p-4">
                     {{-- Response General --}}
                     <div class="bg-white shadow-xl rounded-2xl p-4">
                         <x-tables.dinamic-table title="Response" :array="$exhorto->response" />
@@ -124,6 +107,7 @@
                     </div>
                 </div>
             </div>
+
 
             {{-- Partes --}}
             @if(isset($exhorto->request['partes']))
