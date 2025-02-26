@@ -7,8 +7,12 @@
             <div class="w-full px-3 mb-6">
                 <div class="bg-white shadow-xl rounded-2xl p-4">
                     {{-- Table Exhortos --}}
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead>
+
+                    <x-tables.table-layout>
+                        <x-slot:title>
+
+                        </x-slot:title>
+                        <x-slot:header>
                             <tr>
                                 <th
                                     class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -43,8 +47,9 @@
                                     Acciones
                                 </th>
                             </tr>
-                        </thead>
-                        <tbody class="text-sm font-medium text-gray-700">
+                        </x-slot:header>
+
+                        <x-slot:body>
                             @forelse($this->exhortos as $exhorto)
                             <tr class="border-t hover:bg-gray-50">
 
@@ -132,8 +137,8 @@
                                 </td>
                             </tr>
                             @endforelse
-                        </tbody>
-                    </table>
+                        </x-slot:body>
+                    </x-tables.table-layout>
 
                     {{-- Pagination --}}
                     <div class="mt-8">
