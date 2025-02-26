@@ -53,7 +53,9 @@ class TokenLigas extends Component
             'archivo_promocion',
         ]);
 
-        $this->identities = $this->TokenLigasController->catalog($this->identityType);
+        if ($this->identityType !== '') {
+            $this->identities = $this->TokenLigasController->catalog($this->identityType);
+        }
     }
 
     public function updatedIdIdentity()
