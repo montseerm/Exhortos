@@ -57,6 +57,7 @@ class RegistrarExhortoRequest extends FormRequest
             'fojas' => 'required|integer|min:0|max:99999',
             'diasResponder' => 'required|integer|min:0|max:99999',
             'tipoDiligenciacionNombre' => 'nullable|string',
+            'tipoDiligenciacion' => 'nullable|string',
             'fechaOrigen' => 'nullable|date_format:Y-m-d H:i:s',
             'observaciones' => 'nullable|string|max:500',
             'archivos' => 'required|array',
