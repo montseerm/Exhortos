@@ -120,6 +120,18 @@
             </div>
             @endif
 
+            {{-- Promoventes --}}
+            @if(isset($exhorto->request['promoventes']))
+            <div class="flex flex-row mt-4">
+                <div class="w-full px-2">
+                    <div class="bg-white shadow-xl rounded-2xl p-4">
+                        <x-tables.partes-table title="Request: Promoventes"
+                            :partes="$exhorto->request['promoventes']" />
+                    </div>
+                </div>
+            </div>
+            @endif
+
             {{-- Archivos --}}
             <div class="flex flex-row mt-4">
                 <div class="w-full px-2 mb-6">

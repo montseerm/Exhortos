@@ -23,6 +23,12 @@
                 <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Género
                 </th>
+                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Correo Electrónico
+                </th>
+                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Teléfono
+                </th>
             </tr>
         </x-slot:header>
 
@@ -47,6 +53,12 @@
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     {{ isset($parte['Genero']) ? $parte['Genero'] : '' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    {{ isset($parte['correoElectronico']) ? $parte['correoElectronico'] : '' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    {{ isset($parte['telefono']) ? $parte['telefono'] : '' }}
                 </td>
             </tr>
             @empty
