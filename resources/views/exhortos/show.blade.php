@@ -195,4 +195,42 @@
             </div>
         </div>
     </div>
+
+    {{-- Proceso: Actualizaciones Exhorto --}}
+    <div x-data="{ isExpanded_ActualizacionExhorto: false }" class="max-w-7xl mx-auto divide-y divide-slate-300 mb-4">
+        <button id="controlsAccordionItemOne" type="button"
+            class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left underline-offset-2 hover:bg-teal-800 focus-visible:bg-teal-800 focus-visible:underline focus-visible:outline-none text-white shadow-xl rounded-md"
+            aria-controls="accordionItemOne"
+            @click="isExpanded_ActualizacionExhorto = ! isExpanded_ActualizacionExhorto"
+            :class="isExpanded_ActualizacionExhorto ? 'text-onSurfaceStrong font-bold'  : 'text-onSurface font-medium'"
+            :aria-expanded="isExpanded_ActualizacionExhorto ? 'true' : 'false'">
+            <h2 class="text-lg font-semibold tracking-wider">
+                Actualizacion Exhorto
+            </h2>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2"
+                stroke="currentColor" class="size-5 shrink-0 transition" aria-hidden="true"
+                :class="isExpanded_ActualizacionExhorto  ?  'rotate-180'  :  ''">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+        </button>
+        <div x-cloak x-show="isExpanded_ActualizacionExhorto" id="accordionItemOne" role="region"
+            aria-labelledby="controlsAccordionItemOne" x-collapse class="py-4">
+
+            {{-- Título: Método: Registrar Exhorto --}}
+            <h2 class="p-3  text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
+                Método: Actualizar Exhorto
+            </h2>
+
+            {{-- Request y Response --}}
+            <div class="flex flex-row">
+
+                {{-- Request --}}
+                <div class="w-full px-2">
+                    <div class="bg-white shadow-xl rounded-2xl p-4 mb-4">
+                        <x-tables.actualizaciones-table title="Request" :actualizaciones="$exhorto->actualizaciones" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </x-app-layout>

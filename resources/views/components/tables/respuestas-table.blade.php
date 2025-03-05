@@ -25,7 +25,6 @@
 
         <x-slot:body>
             @forelse($respuestas as $respuesta)
-            {{-- @dd($respuesta) --}}
             <tr class="border-t hover:bg-gray-50">
                 <td class="px-6 py-4 whitespace-nowrap">
                     {{ $respuesta->id}}
