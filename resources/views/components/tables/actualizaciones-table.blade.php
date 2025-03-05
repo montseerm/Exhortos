@@ -9,7 +9,7 @@
                     ID
                 </th>
                 <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    exhortoId
+                    Tipo Actualizacion
                 </th>
                 <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     actualizacionOrigenId
@@ -30,7 +30,7 @@
                     {{ $actualizacion->id}}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $actualizacion->request['exhortoId'] }}
+                    {{ $actualizacion->request['tipoActualizacion'] }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     {{ $actualizacion->request['actualizacionOrigenId'] }}
