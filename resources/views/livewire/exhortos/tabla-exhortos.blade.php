@@ -2,12 +2,11 @@
     {{-- Form Search --}}
     @livewire('exhortos.form-search-exhortos')
 
+    {{-- Table Exhortos --}}
     <div class="sm:rounded-lg">
         <div class="grid grid-cols-1">
             <div class="w-full px-3 mb-6">
                 <div class="bg-white shadow-xl rounded-2xl p-4">
-                    {{-- Table Exhortos --}}
-
                     <x-tables.table-layout>
                         <x-slot:title>
 
@@ -77,7 +76,7 @@
 
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     {{
-                                    $exhorto->created_at->format('d-m-Y')
+                                    $exhorto->created_at->format('d-m-Y H:i:s')
                                     }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
