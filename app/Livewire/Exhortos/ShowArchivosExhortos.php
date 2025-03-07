@@ -27,7 +27,7 @@ class ShowArchivosExhortos extends Component
         $this->response = $this->archivo->response;
         $this->responseDataArchivo = isset($this->response['data']['archivo']) ? $this->response['data']['archivo'] : [];
         $this->responseDataAcuse = isset($this->response['data']['acuse']) ? $this->response['data']['acuse'] : [];
-        $this->responseError = isset($this->response['error']) ? $this->response['error'] : [];
+        $this->responseError = isset($this->response['errors']) ? $this->response['errors'] : [];
         $this->showModal = true;
     }
 

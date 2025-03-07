@@ -26,8 +26,8 @@ class ShowRespuestaExhorto extends Component
     {
         $this->request = $this->respuesta->request;
         $this->response = $this->respuesta->response;
-        $this->responseData = $this->respuesta->response['data'];
-        $this->responseError = $this->respuesta->response['errors'];
+        $this->responseData = isset($this->respuesta->response['data']) ? $this->respuesta->response['data'] : [];
+        $this->responseError = isset($this->respuesta->response['errors']) ? $this->respuesta->response['errors'] : [];
         $this->showModal = true;
     }
 

@@ -26,8 +26,8 @@ class ShowActualizacionExhorto extends Component
     {
         $this->request = $this->actualizacion->request;
         $this->response = $this->actualizacion->response;
-        $this->responseData = $this->actualizacion->response['data'];
-        $this->responseError = $this->actualizacion->response['errors'];
+        $this->responseData = isset($this->actualizacion->response['data']) ? $this->actualizacion->response['data'] : [];
+        $this->responseError = isset($this->actualizacion->response['errors']) ? $this->actualizacion->response['errors'] : [];
         $this->showModal = true;
     }
 
