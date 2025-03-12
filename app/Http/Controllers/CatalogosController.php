@@ -20,6 +20,6 @@ class CatalogosController
 
     public function estados()
     {
-        return Message::success("Estados", EstadoModel::select('id', 'name')->get()->toArray());
+        return Message::success("Estados", EstadoModel::select('id', 'name', 'sepomex')->get()->toArray());
     }
 }
