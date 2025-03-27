@@ -206,6 +206,27 @@
             <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            <x-responsive-nav-link href="{{ route('exhortos.index') }}"
+                :active="request()->routeIs('exhortos.index') || request()->routeIs('exhortos.show')">
+                {{ __('Exhortos') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link href="{{ route('token-ligas.index') }}">
+                {{ __('Token - Ligas') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link href="#">
+                {{ __('Usuarios') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link href="#">
+                {{ __('Reportes') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link href="#">
+                {{ __('Alertas y Errores') }}
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
