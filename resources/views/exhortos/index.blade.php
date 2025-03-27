@@ -7,7 +7,7 @@
 
     <div class="mt-6 max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="sm:rounded-lg">
-            <div class="grid grid-cols-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div class="w-full max-w-full px-3 mb-6">
                     <div class="relative flex flex-col min-w-0 break-words shadow-xl border-r-4 border-teal-700">
                         <div class="flex-auto p-4">
@@ -79,4 +79,5 @@
         <div class="mt-6">
             @livewire('exhortos.tabla-exhortos')
         </div>
+    </div>
 </x-app-layout>

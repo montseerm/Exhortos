@@ -18,13 +18,13 @@
                     aria-labelledby="controlsAccordionItemOne" x-collapse>
                     <div class="bg-white shadow-xl rounded-b-lg p-4">
                         {{-- De - Para --}}
-                        <div class="flex flex-row gap-12 justify-between p-2">
+                        <div class="flex flex-col md:flex-row gap-4 md:gap-12 justify-between p-2">
                             <div class="w-full">
                                 <div
                                     class="text-left text-sm font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
                                     De
                                 </div>
-                                <div class="flex flex-row py-2 gap-4">
+                                <div class="flex flex-col md:flex-row py-2 gap-2 md:gap-4">
                                     <div class="w-full">
                                         <label for="identityFrom" class="block mb-2 text-xs font-medium text-gray-500">
                                             Tipo
@@ -55,7 +55,7 @@
                                     class="text-left text-sm font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
                                     Para
                                 </div>
-                                <div class="flex flex-row py-2 gap-4">
+                                <div class="flex flex-col md:flex-row py-2 gap-2 md:gap-4">
                                     <div class="w-full">
                                         <label for="identityTo" class="block mb-2 text-xs font-medium text-gray-500">
                                             Tipo
@@ -84,7 +84,7 @@
                         </div>
 
                         {{-- Tipo de Exhorto - Fecha - Estatus --}}
-                        <div class="flex flex-row gap-12 justify-between p-2">
+                        <div class="flex flex-col md:flex-row gap-4 md:gap-12 justify-between p-2">
                             {{-- Tipo de Exhorto --}}
                             <div class="w-full">
                                 <div
@@ -95,7 +95,7 @@
                                 </div>
                                 <div>
                                     <select wire:model.live="type"
-                                        class="mt-4 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                        class="mt-2 md:mt-4 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
                                         <option selected value="">Cualquiera</option>
                                         <option value="send">Enviado</option>
                                         <option value="receive">Recibido</option>
@@ -113,7 +113,7 @@
                                 </div>
                                 <div>
                                     <input wire:model.live="date"
-                                        class="mt-4 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                                        class="mt-2 md:mt-4 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
                                         type="date">
                                 </div>
                             </div>
@@ -128,7 +128,7 @@
                                 </div>
                                 <div>
                                     <select wire:model.live="status"
-                                        class="mt-4 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                        class="mt-2 md:mt-4 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
                                         <option selected value="">Cualquiera</option>
                                         <option value="success">Éxito</option>
                                         <option value="error">Error</option>
