@@ -34,7 +34,7 @@ class ArchivoPromocionRequest extends FormRequest
         return [
             'folioSeguimiento' => 'required|string',
             'folioOrigenPromocion' => 'required|string',
-            'archivo' => 'required|mimes:pdf|max:10240' // 10MB
+            'archivo' => 'required|mimes:pdf|max:30720' // 30MB
         ];
     }
 

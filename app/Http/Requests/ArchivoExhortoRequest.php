@@ -33,7 +33,7 @@ class ArchivoExhortoRequest extends FormRequest
     {
         return [
             'exhortoOrigenId' => 'required',
-            'archivo' => 'required|mimes:pdf|max:10240' // 10MB
+            'archivo' => 'required|mimes:pdf|max:30720' // 30MB
         ];
     }
 
