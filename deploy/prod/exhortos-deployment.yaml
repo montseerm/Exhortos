@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: exhortos-api
+  name: exhortos-api
+  namespace: conatrib
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: exhortos-api
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: exhortos-api
+    spec:
+      initContainers:
+      - env:
+        - name: APACHE_DOCUMENT_ROOT
+          value: /var/www/html/public
+        image: "app-image"
+        command: ["php", "artisan", "migrate", "--force"]
+        name: exhortos-migrations
+        volumeMounts:
+        - mountPath: /var/www/html/.env
+          name: config-volume
+          subPath: .env
+      containers:
+      - env:
+        - name: APACHE_DOCUMENT_ROOT
+          value: /var/www/html/public
+        image: "app-image"
+        imagePullPolicy: IfNotPresent
+        name: exhortos-sha256-1
+        resources:
+          limits:
+            cpu: 1000m
+            ephemeral-storage: 1Gi
+            memory: 1Gi
+          requests:
+            cpu: 500m
+            ephemeral-storage: 1Gi
+            memory: 500Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /var/www/html/.env
+          name: config-volume
+          subPath: .env
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: exhortos-env
+        name: config-volume

@@ -1,0 +1,12 @@
+.git
+node_modules
+vendor
+tests
+.env
+Dockerfile
+*.log
+.env.example
+.git
+.gitattributes
+.gitignore
+

@@ -1,0 +1,10 @@
+apiVersion: skaffold/v4beta7
+kind: Config
+profiles:
+  - name: prod
+    manifests:
+      rawYaml:
+        - prod/exhortos-deployment.yaml
+        - prod/exhortos-svc.yaml
+        - prod/exhortos-bknd.yaml
+        - prod/exhortos-ingress.yaml
