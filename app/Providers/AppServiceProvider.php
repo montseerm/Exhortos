@@ -17,6 +17,7 @@ use App\Http\Controllers\Promocion\Promocion;
 use App\Models\ExhortoNacionalModel;
 use App\Policies\ExhortosPolicy;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
