@@ -15,3 +15,7 @@ profiles:
         - prod/exhortos-svc.yaml
         - prod/exhortos-bknd.yaml
         - prod/exhortos-ingress.yaml
+verify:
+  customActions:
+    require-approval:
+      use: manual

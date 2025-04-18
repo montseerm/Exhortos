@@ -1,0 +1,15 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: exhortos-api-staticip
+    kubernetes.io/ingress.allow-http: "false"
+    ingress.gcp.kubernetes.io/pre-shared-cert: poderjudicial-global-cert
+  name: exhortos-api
+  namespace: conatrib
+spec:
+  defaultBackend:
+    service:
+      name: exhortos-api
+      port:
+        number: 80
