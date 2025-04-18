@@ -15,7 +15,9 @@ profiles:
         - prod/exhortos-svc.yaml
         - prod/exhortos-bknd.yaml
         - prod/exhortos-ingress.yaml
-verify:
-  customActions:
-    require-approval:
-      use: manual
+
+verify: []  #  esto indica que no hay test cases explícitos
+
+customActions:
+  require-approval:
+    use: manual
