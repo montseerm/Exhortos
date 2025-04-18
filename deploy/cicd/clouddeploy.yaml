@@ -5,9 +5,25 @@ metadata:
 description: exhortos CD pipeline
 serialPipeline:
   stages:
+    - targetId: qa-target
+      profiles:
+        - qa
     - targetId: prod-target
       profiles:
         - prod
+      strategy:
+        standard:
+          predeploy:
+            actions:
+              - require-approval
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: qa-target
+description: QA cluster
+gke:
+  cluster: projects/tsjcdmx-k8s-qa/locations/northamerica-south1/clusters/autopilot-qa-cluster-1
 ---
 apiVersion: deploy.cloud.google.com/v1
 kind: Target
