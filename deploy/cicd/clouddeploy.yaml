@@ -11,10 +11,6 @@ serialPipeline:
     - targetId: prod-target
       profiles:
         - prod
-      strategy:
-        standard:
-          predeploy:
-            actions: [require-approval]
 ---
 apiVersion: deploy.cloud.google.com/v1
 kind: Target
