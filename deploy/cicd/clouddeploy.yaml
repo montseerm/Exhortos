@@ -29,5 +29,6 @@ kind: Target
 metadata:
   name: prod-target
 description: Kubernetes Production Cluster
+requireApproval: true
 gke:
   cluster: projects/tsjcdmx-k8s-prd/locations/northamerica-south1/clusters/k8s-prod-cluster-1
