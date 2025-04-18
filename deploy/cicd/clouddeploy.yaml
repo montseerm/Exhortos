@@ -14,8 +14,7 @@ serialPipeline:
       strategy:
         standard:
           predeploy:
-            actions:
-              - require-approval
+            verify: [require-approval]
 ---
 apiVersion: deploy.cloud.google.com/v1
 kind: Target

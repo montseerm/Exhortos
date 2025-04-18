@@ -17,6 +17,10 @@ profiles:
         - prod/exhortos-ingress.yaml
 
 verify:
-  customActions:
-    require-approval:
-      use: manual
+  - name: require-approval
+    custom:
+      action: require-approval
+
+customActions:
+  - name: require-approval
+    use: manual
