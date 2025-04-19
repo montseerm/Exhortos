@@ -19,6 +19,10 @@ metadata:
 description: QA cluster
 gke:
   cluster: projects/tsjcdmx-k8s-qa/locations/northamerica-south1/clusters/autopilot-qa-cluster-1
+executionConfigs:
+- usages:
+  - DEPLOY
+    serviceAccount: cloudbuild-tsjcdmx@tsjcdmx-k8s-prd.iam.gserviceaccount.com
 ---
 apiVersion: deploy.cloud.google.com/v1
 kind: Target
