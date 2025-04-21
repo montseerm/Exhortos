@@ -38,8 +38,6 @@ class ExhortosController
 
     public function show($id)
     {
-        // $exhorto = RegistrarExhortoModel::with(['fromEstado', 'fromService', 'toEstado', 'toService', 'archivos', 'respuestas'])->findOrFail($id);
-
         $exhorto = RegistrarExhortoModel::with([
             'fromEstado',
             'fromService',
