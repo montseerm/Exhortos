@@ -36,7 +36,9 @@ class Client
             throw new UrlException(
                 'La URL no se encuentra disponible o es invalida',
                 $this->url,
-                $this->endpoint
+                $this->endpoint,
+                $this->from,
+                $this->to
             );
         }
     }
@@ -61,7 +63,7 @@ class Client
             throw new CustomConnectionException(
                 $e->getMessage(),
                 $e->getCode(),
-                $this->url
+                $this->url,
             );
         }
     }

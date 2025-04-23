@@ -8,12 +8,16 @@ use App\Http\Controllers\Tools\Message;
 
 class UrlException extends Exception
 {
+    protected $from;
+    protected $to;
     protected $url;
     protected $endpoint;
 
-    public function __construct(string $message, $url, $endpoint)
+    public function __construct(string $message, $url, $endpoint, $from, $to)
     {
         parent::__construct($message, 404);
+        $this->from = $from;
+        $this->to = $to;
         $this->url = $url;
         $this->endpoint = $endpoint;
     }
@@ -25,6 +29,8 @@ class UrlException extends Exception
             'type' => 'UrlException',
             'url' => $this->url,
             'endpoint' => $this->endpoint,
+            'from' => $this->from,
+            'to' => $this->to,
             'code' => $this->getCode(),
             'message' => $this->getMessage(),
         ]);
