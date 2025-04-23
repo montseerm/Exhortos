@@ -8,34 +8,40 @@ use App\Exceptions\ExternalServiceException;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Client\ConnectionException;
 use App\Exceptions\UrlException;
-use App\Exceptions\ApiTokenException;
+use App\Exceptions\ConnectionException as CustomConnectionException;
+use App\Exceptions\JsonException;
+use App\Models\EstadoModel;
+use App\Models\ServiceModel;
 
 class Client
 {
+    private $from;
+    private $to;
     private $url;
     private $token;
-    private $delay;
-    private $attempts;
+    private $endpoint;
 
-    public function __construct($url, $token, $attempts = 3, $delay = 1000)
+    public function __construct($url, $token, $endpoint = '')
     {
+        $this->from = null;
+        $this->to = null;
         $this->url = $url;
         $this->token = $token;
-        $this->delay = $delay;
-        $this->attempts = $attempts;
+        $this->endpoint = $endpoint;
     }
 
     public function validate()
     {
-        // if (empty($this->url) || !filter_var($this->url, FILTER_VALIDATE_URL)) {
         if (empty($this->url)) {
-            throw new UrlException('URL inválida o no disponible', [
-                'url' => $this->url
-            ]);
+            throw new UrlException(
+                'La URL no se encuentra disponible o es invalida',
+                $this->url,
+                $this->endpoint
+            );
         }
     }
 
-    public function post($data, IArchivo $file = null)
+    public function post($request, IArchivo $file = null)
     {
         $this->validate();
 
@@ -48,11 +54,15 @@ class Client
                 ]);
             }
 
-            $response = $http->post($this->url, $data);
+            $response = $http->post($this->url, $request->all());
 
-            return $this->handleResponse($response);
+            return $this->handleResponse($request, $response);
         } catch (ConnectionException $e) {
-            throw new ExternalServiceException($e->getMessage(), $e->getCode());
+            throw new CustomConnectionException(
+                $e->getMessage(),
+                $e->getCode(),
+                $this->url
+            );
         }
     }
 
@@ -70,38 +80,68 @@ class Client
                 $response = $header->get($this->url);
             }
 
-            return $this->handleResponse($response);
-        } catch (ConnectionException $e) {
-            throw new ExternalServiceException($e->getMessage());
-        } catch (RequestException $e) {
-            throw new ExternalServiceException($e->getMessage());
+            return $this->handleResponse($folioSeguimiento, $response);
+        } catch (ConnectionException | RequestException $e) {
+            throw new CustomConnectionException(
+                $e->getMessage(),
+                $e->getCode(),
+                $this->url
+            );
         }
     }
 
-    private function handleResponse($response)
+    private function handleResponse(mixed $request, $response)
     {
-        //Código de respuesta es 200, 300 o 400, retornamos el JSON
-        if ($response->successful() || $response->clientError()) {
-            if ($response->json()) {
-                return $response->json();
-            } else {
-                return $response->body();
-            }
+
+        if (is_object($request)) {
+            $data = $request->all();
+        } else {
+            $data = $request;
         }
 
-        // Si es un error del servidor (500)
-        if ($response->serverError()) {
-            if ($response->json()) {
-                $responseMessage = $response->json();
-            } else {
-                $responseMessage = $response->body();
+        if ($response->successful() || $response->clientError()) {
+
+            if (!$response->json()) {
+                throw new JsonException(
+                    $this->from,
+                    $this->to,
+                    $this->endpoint,
+                    $this->url,
+                    $data,
+                    $response->body(),
+                    $response->status()
+                );
             }
 
+            return $response->json();
+        }
+
+        if ($response->serverError()) {
             throw new ExternalServiceException(
-                'Error interno en el servicio externo',
-                $responseMessage,
+                $this->from,
+                $this->to,
+                $this->endpoint,
+                $this->url,
+                $data,
+                $response->json() ?? $response->body(),
                 $response->status()
             );
         }
+    }
+
+    public function setFrom(EstadoModel | ServiceModel $from)
+    {
+        $this->from = [
+            "id" => $from->id,
+            "name" => $from->name,
+        ];
+    }
+
+    public function setTo(EstadoModel | ServiceModel $to)
+    {
+        $this->to = [
+            "id" => $to->id,
+            "name" => $to->name,
+        ];
     }
 }

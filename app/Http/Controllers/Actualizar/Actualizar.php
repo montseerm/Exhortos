@@ -9,7 +9,9 @@ class Actualizar
 {
     public function actualizarExhorto($type, $previousExhorto, $to, $request)
     {
-        $client = new Client($to->url['actualizar_exhorto'], $to->tokens['api']);
+        $client = new Client($to->url['actualizar_exhorto'], $to->tokens['api'], 'Actualizar Exhorto');
+        $client->setTo($to);
+
         $response = $client->post($request);
 
         $this->saveActualizar($type, $previousExhorto, $request, $response);

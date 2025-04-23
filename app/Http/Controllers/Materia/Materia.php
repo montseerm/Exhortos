@@ -42,7 +42,9 @@ class Materia
             );
         });
 
-        $client = new Client($estado->url['consultar_materias'], $estado->tokens['api']);
+        $client = new Client($estado->url['consultar_materias'], $estado->tokens['api'], 'Consultar Materias');
+        $client->setTo($estado);
+
         $response = $client->get();
 
         return $response;

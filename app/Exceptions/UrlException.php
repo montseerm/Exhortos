@@ -8,29 +8,32 @@ use App\Http\Controllers\Tools\Message;
 
 class UrlException extends Exception
 {
-    protected $data;
+    protected $url;
+    protected $endpoint;
 
-    public function __construct(string $message, $data = [])
+    public function __construct(string $message, $url, $endpoint)
     {
-        parent::__construct($message);
-
-        $this->data = $data;
+        parent::__construct($message, 404);
+        $this->url = $url;
+        $this->endpoint = $endpoint;
     }
 
     public function report()
     {
         FailureModel::create([
-            'level' => 'error',
+            'level' => 'warning',
+            'type' => 'UrlException',
+            'url' => $this->url,
+            'endpoint' => $this->endpoint,
             'code' => $this->getCode(),
             'message' => $this->getMessage(),
-            'data' => $this->data,
         ]);
     }
 
     public function render()
     {
-        return Message::error('Error de URL', 500, [
-            'message' => $this->getMessage(),
+        return Message::error('Api: Error de URL', 404, [
+            "La URL proporcionada no es válida o no está disponible.",
         ]);
     }
 }
