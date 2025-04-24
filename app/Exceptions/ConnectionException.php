@@ -8,12 +8,16 @@ use App\Http\Controllers\Tools\Message;
 
 class ConnectionException extends Exception
 {
-    protected $url;
+    protected $from;
+    protected $to;
+    protected $endpoint;
 
-    public function __construct(string $message, int $code, string $url)
+    public function __construct($from, $to, string $endpoint, string $message, int $code)
     {
         parent::__construct($message, $code);
-        $this->url = $url;
+        $this->from = $from;
+        $this->to = $to;
+        $this->endpoint = $endpoint;
     }
 
     public function report()
@@ -21,9 +25,12 @@ class ConnectionException extends Exception
         FailureModel::create([
             'level' => 'error',
             'type' => 'ConnectionException',
+            'from' => $this->from->name,
+            'to' => $this->to->name,
+            'endpoint' => $this->endpoint,
+            'url' => $this->to->url[$this->endpoint],
             'code' => $this->getCode(),
             'message' => $this->getMessage(),
-            'url' => $this->url,
         ]);
     }
 

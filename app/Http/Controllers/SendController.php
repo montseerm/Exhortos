@@ -69,11 +69,12 @@ class SendController
      */
     public function archivoExhorto(ArchivoExhortoRequest $request)
     {
-        $previousExhorto = Evaluate::exhortoFromIdentify($this->servicio, $request->input('exhortoOrigenId'));
+        $fromServicio = $this->servicio;
+        $previousExhorto = Evaluate::exhortoFromIdentify($fromServicio, $request->input('exhortoOrigenId'));
         $toEstado = EstadoModel::find($previousExhorto->to);
 
         $archivo = new Exhorto();
-        return $archivo->archivoExhorto($previousExhorto, $toEstado, $request);
+        return $archivo->archivoExhorto($fromServicio, $toEstado, $previousExhorto, $request);
     }
 
     /**
@@ -85,11 +86,12 @@ class SendController
      */
     public function consultarExhorto($folioSeguimiento)
     {
-        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($this->servicio, $folioSeguimiento);
+        $fromServicio = $this->servicio;
+        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($fromServicio, $folioSeguimiento);
         $toEstado = EstadoModel::find($previousExhorto->to);
 
         $consultar = new Exhorto();
-        return $consultar->consultarExhorto($toEstado, $folioSeguimiento);
+        return $consultar->consultarExhorto($fromServicio, $toEstado, $folioSeguimiento);
     }
 
     /**
@@ -102,11 +104,12 @@ class SendController
      */
     public function actualizarExhorto(ActualizarExhortoRequest $request, $type = 'send')
     {
-        $previousExhorto = Evaluate::exhortoToIdentify($this->servicio, $request->input('exhortoId'));
+        $fromServicio = $this->servicio;
+        $previousExhorto = Evaluate::exhortoToIdentify($fromServicio, $request->input('exhortoId'));
         $toEstado = EstadoModel::find($previousExhorto->from);
 
         $actualizar = new Actualizar();
-        return $actualizar->actualizarExhorto($type, $previousExhorto, $toEstado, $request);
+        return $actualizar->actualizarExhorto($type, $fromServicio, $toEstado, $previousExhorto, $request);
     }
 
     /**
@@ -119,11 +122,12 @@ class SendController
      */
     public function respuestaExhorto(RespuestaExhortoRequest $request, $type = 'send')
     {
-        $previousExhorto = Evaluate::exhortoToIdentify($this->servicio, $request->input('exhortoId'));
+        $fromServicio = $this->servicio;
+        $previousExhorto = Evaluate::exhortoToIdentify($fromServicio, $request->input('exhortoId'));
         $toEstado = EstadoModel::find($previousExhorto->from);
 
         $respuesta = new Respuesta();
-        return $respuesta->respuestaExhorto($type, $previousExhorto, $toEstado, $request);
+        return $respuesta->respuestaExhorto($type, $fromServicio, $toEstado, $previousExhorto, $request);
     }
 
     /**
@@ -136,11 +140,12 @@ class SendController
      */
     public function archivoRespuesta(ArchivoRespuestaRequest $request)
     {
-        $previousRespuesta = Evaluate::respuestaExhortoToIdentify($this->servicio, $request->input('exhortoId'), $request->input('respuestaOrigenId'));
+        $fromServicio = $this->servicio;
+        $previousRespuesta = Evaluate::respuestaExhortoToIdentify($fromServicio, $request->input('exhortoId'), $request->input('respuestaOrigenId'));
         $toEstado = EstadoModel::find($previousRespuesta->registro_exhorto->from);
 
         $archivo = new Respuesta();
-        return $archivo->archivoRespuesta($previousRespuesta, $toEstado, $request);
+        return $archivo->archivoRespuesta($fromServicio, $toEstado, $previousRespuesta, $request);
     }
 
     /**
@@ -153,11 +158,12 @@ class SendController
      */
     public function promocionExhorto(PromocionExhortoRequest $request, $type = 'send')
     {
-        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($this->servicio, $request->input('folioSeguimiento'));
+        $fromServicio = $this->servicio;
+        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($fromServicio, $request->input('folioSeguimiento'));
         $toEstado = EstadoModel::find($previousExhorto->to);
 
         $promocion = new Promocion();
-        return $promocion->promocionExhorto($type, $previousExhorto, $toEstado, $request);
+        return $promocion->promocionExhorto($type, $fromServicio, $toEstado, $previousExhorto, $request);
     }
 
     /**
@@ -169,10 +175,11 @@ class SendController
      */
     public function archivoPromocion(ArchivoPromocionRequest $request)
     {
-        $previousPromocion = Evaluate::promocionExhorto($this->servicio, $request->input('folioSeguimiento'), $request->input('folioOrigenPromocion'));
+        $fromServicio = $this->servicio;
+        $previousPromocion = Evaluate::promocionExhorto($fromServicio, $request->input('folioSeguimiento'), $request->input('folioOrigenPromocion'));
         $toEstado = EstadoModel::find($previousPromocion->registro_exhorto->to);
 
         $archivo = new Promocion();
-        return $archivo->archivoPromocion($previousPromocion, $toEstado, $request);
+        return $archivo->archivoPromocion($fromServicio, $toEstado, $previousPromocion, $request);
     }
 }

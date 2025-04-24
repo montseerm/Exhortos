@@ -31,19 +31,13 @@ class Materia
         return iterator_to_array($materias);
     }
 
-    public static function estado($id)
+    public static function estado($service, $estado)
     {
-        $estado = EstadoModel::where('id', $id)->firstOr(function () use ($id) {
-            throw new RecordNotFoundException(
-                'No se encontró un estado con el ID especificado.',
-                [
-                    'id' => $id
-                ]
-            );
-        });
+        if (!$estado) {
+            throw new RecordNotFoundException('No se encontró un estado con el ID especificado.');
+        }
 
-        $client = new Client($estado->url['consultar_materias'], $estado->tokens['api'], 'Consultar Materias');
-        $client->setTo($estado);
+        $client = new Client($service, $estado, 'consultar_materias');
 
         $response = $client->get();
 

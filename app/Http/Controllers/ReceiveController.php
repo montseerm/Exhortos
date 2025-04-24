@@ -55,11 +55,12 @@ class ReceiveController
      */
     public function archivoExhorto(ArchivoExhortoRequest $request)
     {
-        $previousExhorto = Evaluate::exhortoFromIdentify($this->estado, $request->input('exhortoOrigenId'));
+        $fromEstado = $this->estado;
+        $previousExhorto = Evaluate::exhortoFromIdentify($fromEstado, $request->input('exhortoOrigenId'));
         $toService = ServiceModel::find($previousExhorto->to);
 
         $exhorto = new Exhorto();
-        return $exhorto->archivoExhorto($previousExhorto, $toService, $request);
+        return $exhorto->archivoExhorto($fromEstado, $toService, $previousExhorto, $request);
     }
 
     /**
@@ -71,11 +72,12 @@ class ReceiveController
      */
     public function consultarExhorto($folioSeguimiento)
     {
-        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($this->estado, $folioSeguimiento);
+        $fromEstado = $this->estado;
+        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($fromEstado, $folioSeguimiento);
         $toService = ServiceModel::find($previousExhorto->to);
 
         $exhorto = new Exhorto();
-        return $exhorto->consultarExhorto($toService, $folioSeguimiento);
+        return $exhorto->consultarExhorto($fromEstado, $toService, $folioSeguimiento);
     }
 
     /**
@@ -88,11 +90,12 @@ class ReceiveController
      */
     public function actualizarExhorto(ActualizarExhortoRequest $request, $type = 'receive')
     {
-        $previousExhorto = Evaluate::exhortoToIdentify($this->estado, $request->input('exhortoId'));
+        $fromEstado = $this->estado;
+        $previousExhorto = Evaluate::exhortoToIdentify($fromEstado, $request->input('exhortoId'));
         $toService = ServiceModel::find($previousExhorto->from);
 
         $exhorto = new Actualizar();
-        return $exhorto->actualizarExhorto($type, $previousExhorto, $toService, $request);
+        return $exhorto->actualizarExhorto($type, $fromEstado, $toService, $previousExhorto, $request);
     }
 
     /**
@@ -105,11 +108,12 @@ class ReceiveController
      */
     public function respuestaExhorto(RespuestaExhortoRequest $request, $type = 'receive')
     {
-        $previousExhorto = Evaluate::exhortoToIdentify($this->estado, $request->input('exhortoId'));
+        $fromEstado = $this->estado;
+        $previousExhorto = Evaluate::exhortoToIdentify($fromEstado, $request->input('exhortoId'));
         $toService = ServiceModel::find($previousExhorto->from);
 
         $respuesta = new Respuesta();
-        return $respuesta->respuestaExhorto($type, $previousExhorto, $toService, $request);
+        return $respuesta->respuestaExhorto($type, $fromEstado, $toService, $previousExhorto, $request);
     }
 
     /**
@@ -121,11 +125,12 @@ class ReceiveController
      */
     public function archivoRespuesta(ArchivoRespuestaRequest $request)
     {
-        $previousRespuesta = Evaluate::respuestaExhortoToIdentify($this->estado, $request->input('exhortoId'), $request->input('respuestaOrigenId'));
+        $fromEstado = $this->estado;
+        $previousRespuesta = Evaluate::respuestaExhortoToIdentify($fromEstado, $request->input('exhortoId'), $request->input('respuestaOrigenId'));
         $toService = ServiceModel::find($previousRespuesta->registro_exhorto->from);
 
         $respuesta = new Respuesta();
-        return $respuesta->archivoRespuesta($previousRespuesta, $toService, $request);
+        return $respuesta->archivoRespuesta($fromEstado, $toService, $previousRespuesta, $request);
     }
 
     /**
@@ -138,11 +143,12 @@ class ReceiveController
      */
     public function promocionExhorto(PromocionExhortoRequest $request, $type = 'receive')
     {
-        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($this->estado, $request->input('folioSeguimiento'));
+        $fromEstado = $this->estado;
+        $previousExhorto = Evaluate::exhortoByFolioSeguimiento($fromEstado, $request->input('folioSeguimiento'));
         $toService = ServiceModel::find($previousExhorto->to);
 
         $promocion = new Promocion();
-        return $promocion->promocionExhorto($type, $previousExhorto, $toService, $request);
+        return $promocion->promocionExhorto($type, $fromEstado, $toService, $previousExhorto, $request);
     }
 
     /**
@@ -154,10 +160,11 @@ class ReceiveController
      */
     public function archivoPromocion(ArchivoPromocionRequest $request)
     {
-        $previousPromocion = Evaluate::promocionExhorto($this->estado, $request->input('folioSeguimiento'), $request->input('folioOrigenPromocion'));
+        $fromEstado = $this->estado;
+        $previousPromocion = Evaluate::promocionExhorto($fromEstado, $request->input('folioSeguimiento'), $request->input('folioOrigenPromocion'));
         $toService = ServiceModel::find($previousPromocion->registro_exhorto->to);
 
         $promocion = new Promocion();
-        return $promocion->archivoPromocion($previousPromocion, $toService, $request);
+        return $promocion->archivoPromocion($fromEstado, $toService, $previousPromocion, $request);
     }
 }

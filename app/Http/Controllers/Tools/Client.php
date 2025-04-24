@@ -10,35 +10,28 @@ use Illuminate\Http\Client\ConnectionException;
 use App\Exceptions\UrlException;
 use App\Exceptions\ConnectionException as CustomConnectionException;
 use App\Exceptions\JsonException;
-use App\Models\EstadoModel;
-use App\Models\ServiceModel;
 
 class Client
 {
     private $from;
     private $to;
-    private $url;
-    private $token;
     private $endpoint;
 
-    public function __construct($url, $token, $endpoint = '')
+    public function __construct($from, $to, string $endpoint)
     {
-        $this->from = null;
-        $this->to = null;
-        $this->url = $url;
-        $this->token = $token;
+        $this->from = $from;
+        $this->to = $to;
         $this->endpoint = $endpoint;
     }
 
     public function validate()
     {
-        if (empty($this->url)) {
+        if (empty($this->to->url[$this->endpoint])) {
             throw new UrlException(
-                'La URL no se encuentra disponible o es invalida',
-                $this->url,
-                $this->endpoint,
                 $this->from,
-                $this->to
+                $this->to,
+                $this->endpoint,
+                'La URL no está definida para el endpoint: ' . $this->endpoint
             );
         }
     }
@@ -48,7 +41,7 @@ class Client
         $this->validate();
 
         try {
-            $http = Http::withoutVerifying()->withHeader('X-API-Key', $this->token);
+            $http = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api']);
 
             if ($file) {
                 $http = $http->attach('archivo', $file->getFileBinary(), $file->getFileName(), [
@@ -56,14 +49,16 @@ class Client
                 ]);
             }
 
-            $response = $http->post($this->url, $request->all());
+            $response = $http->post($this->to->url[$this->endpoint], $request->all());
 
             return $this->handleResponse($request, $response);
         } catch (ConnectionException $e) {
             throw new CustomConnectionException(
+                $this->from,
+                $this->to,
+                $this->endpoint,
                 $e->getMessage(),
                 $e->getCode(),
-                $this->url,
             );
         }
     }
@@ -74,20 +69,22 @@ class Client
         $this->validate();
 
         try {
-            $header = Http::withoutVerifying()->withHeader('X-API-Key', $this->token);
+            $header = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api']);
 
             if ($folioSeguimiento) {
-                $response = $header->get($this->url . '/' . $folioSeguimiento);
+                $response = $header->get($this->to->url[$this->endpoint] . '/' . $folioSeguimiento);
             } else {
-                $response = $header->get($this->url);
+                $response = $header->get($this->to->url[$this->endpoint]);
             }
 
             return $this->handleResponse($folioSeguimiento, $response);
         } catch (ConnectionException | RequestException $e) {
             throw new CustomConnectionException(
+                $this->from,
+                $this->to,
+                $this->endpoint,
                 $e->getMessage(),
                 $e->getCode(),
-                $this->url
             );
         }
     }
@@ -108,7 +105,6 @@ class Client
                     $this->from,
                     $this->to,
                     $this->endpoint,
-                    $this->url,
                     $data,
                     $response->body(),
                     $response->status()
@@ -123,27 +119,10 @@ class Client
                 $this->from,
                 $this->to,
                 $this->endpoint,
-                $this->url,
                 $data,
                 $response->json() ?? $response->body(),
                 $response->status()
             );
         }
-    }
-
-    public function setFrom(EstadoModel | ServiceModel $from)
-    {
-        $this->from = [
-            "id" => $from->id,
-            "name" => $from->name,
-        ];
-    }
-
-    public function setTo(EstadoModel | ServiceModel $to)
-    {
-        $this->to = [
-            "id" => $to->id,
-            "name" => $to->name,
-        ];
     }
 }

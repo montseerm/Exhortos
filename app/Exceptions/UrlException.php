@@ -10,15 +10,13 @@ class UrlException extends Exception
 {
     protected $from;
     protected $to;
-    protected $url;
     protected $endpoint;
 
-    public function __construct(string $message, $url, $endpoint, $from, $to)
+    public function __construct($from, $to, string $endpoint, string $message)
     {
         parent::__construct($message, 404);
         $this->from = $from;
         $this->to = $to;
-        $this->url = $url;
         $this->endpoint = $endpoint;
     }
 
@@ -27,10 +25,9 @@ class UrlException extends Exception
         FailureModel::create([
             'level' => 'warning',
             'type' => 'UrlException',
-            'url' => $this->url,
             'endpoint' => $this->endpoint,
-            'from' => $this->from,
-            'to' => $this->to,
+            'from' => $this->from->name,
+            'to' => $this->to->name,
             'code' => $this->getCode(),
             'message' => $this->getMessage(),
         ]);

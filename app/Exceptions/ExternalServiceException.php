@@ -10,17 +10,15 @@ class ExternalServiceException extends Exception
 {
     protected $from;
     protected $to;
-    protected $url;
     protected $endpoint;
     protected $request;
     protected $response;
 
-    public function __construct($from, $to, string $endpoint, string $url, mixed $request, mixed $response, int $code = 500)
+    public function __construct($from, $to, string $endpoint, mixed $request, mixed $response, int $code = 500)
     {
         parent::__construct("Error en el servicio externo", $code);
         $this->from = $from;
         $this->to = $to;
-        $this->url = $url;
         $this->endpoint = $endpoint;
         $this->request = $request;
         $this->response = $response;
@@ -34,9 +32,8 @@ class ExternalServiceException extends Exception
             'code' => $this->getCode(),
             'message' => $this->getMessage(),
             'endpoint' => $this->endpoint,
-            'from' => $this->from,
-            'to' => $this->to,
-            'url' => $this->url,
+            'from' => $this->from->name,
+            'to' => $this->to->name,
             'request' => $this->request,
             'response' => $this->response
         ]);

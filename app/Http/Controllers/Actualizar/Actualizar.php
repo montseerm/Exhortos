@@ -7,10 +7,9 @@ use App\Models\ActualizacionExhortoModel;
 
 class Actualizar
 {
-    public function actualizarExhorto($type, $previousExhorto, $to, $request)
+    public function actualizarExhorto($type, $from, $to, $previousExhorto, $request)
     {
-        $client = new Client($to->url['actualizar_exhorto'], $to->tokens['api'], 'Actualizar Exhorto');
-        $client->setTo($to);
+        $client = new Client($from, $to, 'actualizar_exhorto');
 
         $response = $client->post($request);
 

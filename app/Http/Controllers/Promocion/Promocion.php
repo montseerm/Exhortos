@@ -11,10 +11,9 @@ use App\Http\Controllers\Tools\Archivo;
 class Promocion
 {
 
-    public function promocionExhorto($type, $previousExhorto, $to, $request)
+    public function promocionExhorto($type, $from, $to, $previousExhorto,  $request)
     {
-        $client = new Client($to->url['promocion_exhorto'], $to->tokens['api'], 'Registrar Promocion');
-        $client->setTo($to);
+        $client = new Client($from, $to, 'promocion_exhorto');
 
         $response = $client->post($request);
 
@@ -23,11 +22,10 @@ class Promocion
         return $response;
     }
 
-    public function archivoPromocion($previousPromocion, $to, $request)
+    public function archivoPromocion($from, $to, $previousPromocion, $request)
     {
         $archivo = new Archivo($request->file('archivo'));
-        $client = new Client($to->url['archivo_promocion'], $to->tokens['api'], 'Registrar Promocion Archivo');
-        $client->setTo($to);
+        $client = new Client($from, $to, 'promocion_archivo');
 
         $response = $client->post($request, $archivo);
 
