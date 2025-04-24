@@ -28,6 +28,7 @@ class UrlException extends Exception
             'endpoint' => $this->endpoint,
             'from' => $this->from->name,
             'to' => $this->to->name,
+            'url' => $this->to->url[$this->endpoint],
             'code' => $this->getCode(),
             'message' => $this->getMessage(),
         ]);

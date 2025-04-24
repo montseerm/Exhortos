@@ -25,7 +25,7 @@ class Promocion
     public function archivoPromocion($from, $to, $previousPromocion, $request)
     {
         $archivo = new Archivo($request->file('archivo'));
-        $client = new Client($from, $to, 'promocion_archivo');
+        $client = new Client($from, $to, 'archivo_promocion');
 
         $response = $client->post($request, $archivo);
 
