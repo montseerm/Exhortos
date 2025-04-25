@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\EstadoModel;
 use App\Http\Controllers\Tools\Message;
 use App\Http\Controllers\Materia\Materia;
+use App\Models\ServiceModel;
+use Illuminate\Http\Request;
 
 class CatalogosController
 {
@@ -13,9 +15,12 @@ class CatalogosController
         return Message::success("Materias", Materia::services());
     }
 
-    public function materiasByEstado($id)
+    public function materiasByEstado(Request $request, $id)
     {
-        return Materia::estado($id);
+        $service = ServiceModel::where('tokens.identity', $request->header('X-API-Key'))->first();
+        $estado = EstadoModel::where('id', $id)->first();
+
+        return Materia::estado($service, $estado);
     }
 
     public function estados()

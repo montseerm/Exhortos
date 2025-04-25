@@ -10,9 +10,10 @@ use App\Http\Controllers\Tools\Archivo;
 
 class Respuesta
 {
-    public function respuestaExhorto($type, $previousExhorto, $to, $request)
+    public function respuestaExhorto($type, $from, $to, $previousExhorto, $request)
     {
-        $client = new Client($to->url['respuesta_exhorto'], $to->tokens['api']);
+        $client = new Client($from, $to, 'respuesta_exhorto');
+
         $response = $client->post($request);
 
         $this->saveRespuesta($type, $previousExhorto, $request, $response);
@@ -20,16 +21,12 @@ class Respuesta
         return $response;
     }
 
-    public function archivoRespuesta($previousRespuesta, $to, $request)
+    public function archivoRespuesta($from, $to, $previousRespuesta, $request)
     {
         $archivo = new Archivo($request->file('archivo'));
-        $data = [
-            'exhortoId' => $request->input('exhortoId'),
-            'respuestaOrigenId' => $request->input('respuestaOrigenId'),
-        ];
+        $client = new Client($from, $to, 'archivo_respuesta');
 
-        $client = new Client($to->url['archivo_respuesta'], $to->tokens['api']);
-        $response = $client->post($data, $archivo);
+        $response = $client->post($request, $archivo);
 
         $this->saveArchivo($previousRespuesta, $archivo->info(), $response);
 

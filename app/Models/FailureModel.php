@@ -11,10 +11,14 @@ class FailureModel extends Model
 
     protected $fillable = [
         'level',
-        'statusCode',
+        'type',
         'code',
         'message',
-        'data',
-        'response'
+        'from',
+        'to',
+        'endpoint',
+        'request',
+        'response',
+        'url',
     ];
 }

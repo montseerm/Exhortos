@@ -8,39 +8,40 @@ use App\Exceptions\ExternalServiceException;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Client\ConnectionException;
 use App\Exceptions\UrlException;
-use App\Exceptions\ApiTokenException;
+use App\Exceptions\ConnectionException as CustomConnectionException;
+use App\Exceptions\JsonException;
 
 class Client
 {
-    private $url;
-    private $token;
-    private $delay;
-    private $attempts;
+    private $from;
+    private $to;
+    private $endpoint;
 
-    public function __construct($url, $token, $attempts = 3, $delay = 1000)
+    public function __construct($from, $to, string $endpoint)
     {
-        $this->url = $url;
-        $this->token = $token;
-        $this->delay = $delay;
-        $this->attempts = $attempts;
+        $this->from = $from;
+        $this->to = $to;
+        $this->endpoint = $endpoint;
     }
 
     public function validate()
     {
-        // if (empty($this->url) || !filter_var($this->url, FILTER_VALIDATE_URL)) {
-        if (empty($this->url)) {
-            throw new UrlException('URL inválida o no disponible', [
-                'url' => $this->url
-            ]);
+        if (empty($this->to->url[$this->endpoint])) {
+            throw new UrlException(
+                $this->from,
+                $this->to,
+                $this->endpoint,
+                'La URL no está definida para el endpoint: ' . $this->endpoint
+            );
         }
     }
 
-    public function post($data, IArchivo $file = null)
+    public function post($request, IArchivo $file = null)
     {
         $this->validate();
 
         try {
-            $http = Http::withoutVerifying()->withHeader('X-API-Key', $this->token);
+            $http = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api']);
 
             if ($file) {
                 $http = $http->attach('archivo', $file->getFileBinary(), $file->getFileName(), [
@@ -48,11 +49,17 @@ class Client
                 ]);
             }
 
-            $response = $http->post($this->url, $data);
+            $response = $http->post($this->to->url[$this->endpoint], $request->all());
 
-            return $this->handleResponse($response);
+            return $this->handleResponse($request, $response);
         } catch (ConnectionException $e) {
-            throw new ExternalServiceException($e->getMessage(), $e->getCode());
+            throw new CustomConnectionException(
+                $this->from,
+                $this->to,
+                $this->endpoint,
+                $e->getMessage(),
+                $e->getCode(),
+            );
         }
     }
 
@@ -62,44 +69,58 @@ class Client
         $this->validate();
 
         try {
-            $header = Http::withoutVerifying()->withHeader('X-API-Key', $this->token);
+            $header = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api']);
 
             if ($folioSeguimiento) {
-                $response = $header->get($this->url . '/' . $folioSeguimiento);
+                $response = $header->get($this->to->url[$this->endpoint] . '/' . $folioSeguimiento);
             } else {
-                $response = $header->get($this->url);
+                $response = $header->get($this->to->url[$this->endpoint]);
             }
 
-            return $this->handleResponse($response);
-        } catch (ConnectionException $e) {
-            throw new ExternalServiceException($e->getMessage());
-        } catch (RequestException $e) {
-            throw new ExternalServiceException($e->getMessage());
+            return $this->handleResponse($folioSeguimiento, $response);
+        } catch (ConnectionException | RequestException $e) {
+            throw new CustomConnectionException(
+                $this->from,
+                $this->to,
+                $this->endpoint,
+                $e->getMessage(),
+                $e->getCode(),
+            );
         }
     }
 
-    private function handleResponse($response)
+    private function handleResponse(mixed $request, $response)
     {
-        //Código de respuesta es 200, 300 o 400, retornamos el JSON
-        if ($response->successful() || $response->clientError()) {
-            if ($response->json()) {
-                return $response->json();
-            } else {
-                return $response->body();
-            }
+
+        if (is_object($request)) {
+            $data = $request->all();
+        } else {
+            $data = $request;
         }
 
-        // Si es un error del servidor (500)
-        if ($response->serverError()) {
-            if ($response->json()) {
-                $responseMessage = $response->json();
-            } else {
-                $responseMessage = $response->body();
+        if ($response->successful() || $response->clientError()) {
+
+            if (!$response->json()) {
+                throw new JsonException(
+                    $this->from,
+                    $this->to,
+                    $this->endpoint,
+                    $data,
+                    $response->body(),
+                    $response->status()
+                );
             }
 
+            return $response->json();
+        }
+
+        if ($response->serverError()) {
             throw new ExternalServiceException(
-                'Error interno en el servicio externo',
-                $responseMessage,
+                $this->from,
+                $this->to,
+                $this->endpoint,
+                $data,
+                $response->json() ?? $response->body(),
                 $response->status()
             );
         }

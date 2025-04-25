@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Tools;
 
 use App\Interfaces\IArchivo;
-use App\Http\Controllers\Tools\GestorDocumental;
 
 class Archivo implements IArchivo
 {
@@ -85,15 +84,6 @@ class Archivo implements IArchivo
         return round($size, $precision) . " {$units[$unitIndex]}";
     }
 
-    public function save()
-    {
-        $gestorDocumental = new GestorDocumental($this);
-        $gestorDocumental->setAreaTsjcdmx('apiExhortos');
-        $gestorDocumental->setIdDatoadicional(10);
-
-        return $gestorDocumental->send();
-    }
-
     public function info()
     {
         return [
@@ -101,7 +91,6 @@ class Archivo implements IArchivo
             'size' => $this->sizeToUnit($this->getFileSize()),
             'sha256' => $this->getSha256(),
             // 'base64' => $this->getBase64(),
-            // 'gestorDocumental' => $this->gestorDocumental
         ];
     }
 }

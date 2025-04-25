@@ -13,7 +13,7 @@ class Exhorto
 {
     public function registrarExhorto($type, $from, $to, $request)
     {
-        $client = new Client($to->url['registrar_exhorto'], $to->tokens['api']);
+        $client = new Client($from, $to, 'registrar_exhorto');
         $response = $client->post($request);
 
         $this->saveExhorto($type, $from, $to, $request, $response);
@@ -21,24 +21,22 @@ class Exhorto
         return $response;
     }
 
-    public function archivoExhorto($previousExhorto, $to, $request)
+    public function archivoExhorto($from, $to, $previousExhorto, $request)
     {
         $archivo = new Archivo($request->file('archivo'));
-        $data = [
-            'exhortoOrigenId' => $request->input('exhortoOrigenId'),
-        ];
+        $client = new Client($from, $to, 'archivo_exhorto');
 
-        $client = new Client($to->url['archivo_exhorto'], $to->tokens['api']);
-        $response = $client->post($data, $archivo);
+        $response = $client->post($request, $archivo);
 
         $this->saveArchivo($previousExhorto, $archivo->info(), $response);
 
         return $response;
     }
 
-    public function consultarExhorto($to, $folioSeguimiento)
+    public function consultarExhorto($from, $to, $folioSeguimiento)
     {
-        $client = new Client($to->url['consultar_exhorto'], $to->tokens['api']);
+        $client = new Client($from, $to, 'consultar_exhorto');
+
         $response = $client->get($folioSeguimiento);
 
         return $response;

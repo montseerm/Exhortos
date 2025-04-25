@@ -8,47 +8,41 @@ use App\Http\Controllers\Tools\Message;
 
 class ExternalServiceException extends Exception
 {
-    protected $statusCode;
-    protected $errorMessage;
-    protected $responseService;
+    protected $from;
+    protected $to;
+    protected $endpoint;
+    protected $request;
+    protected $response;
 
-    public function __construct(string $message, mixed $responseService = '', int $statusCode = 500)
+    public function __construct($from, $to, string $endpoint, mixed $request, mixed $response, int $code = 500)
     {
-        parent::__construct($message);
-        $this->statusCode = $statusCode;
-        $this->errorMessage = $message;
-        $this->responseService = $responseService;
+        parent::__construct("Error en el servicio externo", $code);
+        $this->from = $from;
+        $this->to = $to;
+        $this->endpoint = $endpoint;
+        $this->request = $request;
+        $this->response = $response;
     }
 
     public function report()
     {
         FailureModel::create([
             'level' => 'error',
+            'type' => 'ExternalServiceException',
             'code' => $this->getCode(),
             'message' => $this->getMessage(),
-            'response' => $this->responseService
+            'endpoint' => $this->endpoint,
+            'from' => $this->from->name,
+            'to' => $this->to->name,
+            'request' => $this->request,
+            'response' => $this->response
         ]);
     }
 
     public function render()
     {
-        // Si es un error de conexión
-        if ($this->statusCode === 0) {  // El código 0 es típico en errores de conexión
-            return Message::error('Error de conexión', $this->statusCode, [
-                'message' => "Error de conexión con el servicio."
-            ]);
-        }
-
-        // Si es un error 500 con un JSON válido, pero con un cuerpo incorrecto (no JSON)
-        if ($this->statusCode >= 500) {
-            return Message::error('Error del servicio', $this->statusCode, [
-                'message' => "El servicio externo ha respondido con un error de código {$this->statusCode}.",
-            ]);
-        }
-
-        // En otros casos
-        return Message::error('Error inesperado', $this->statusCode, [
-            'message' => $this->errorMessage
+        return Message::error("Api: Error en la respuesta", $this->getCode(), [
+            "El servicio externo o entidad federativa respondió con un error",
         ]);
     }
 }
