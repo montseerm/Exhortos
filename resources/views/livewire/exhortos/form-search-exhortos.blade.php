@@ -1,7 +1,7 @@
 <div class="sm:rounded-lg">
     <div class="grid grid-cols-1">
         <div class="w-full px-3 mb-6">
-            <div x-data="{ isExpanded: true }" class="divide-y divide-slate-300">
+            <div x-data="{ isExpanded: false }" class="divide-y divide-slate-300">
                 <button id="controlsAccordionItemOne" type="button"
                     class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left underline-offset-2 hover:bg-teal-800 focus-visible:bg-teal-800 focus-visible:underline focus-visible:outline-none text-white shadow-xl rounded-t-lg"
                     aria-controls="accordionItemOne" @click="isExpanded = ! isExpanded"
