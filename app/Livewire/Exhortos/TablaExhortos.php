@@ -15,17 +15,25 @@ class TablaExhortos extends Component
     public $type = '';
     public $from = '';
     public $to = '';
-    public $date = '';
+    public $dateDesde = '';
+    public $dateHasta = '';
     public $status = '';
+    public $exhortoOrigenId = '';
+    public $juzgadoOrigenNombre = '';
+    public $numeroExpedienteOrigen = '';
 
     #[On('search')]
-    public function search($type, $from, $to, $date, $status)
+    public function search($type, $from, $to, $dateDesde, $dateHasta, $status, $exhortoOrigenId, $juzgadoOrigenNombre, $numeroExpedienteOrigen)
     {
         $this->type = $type;
         $this->from = $from;
         $this->to = $to;
-        $this->date = $date;
+        $this->dateDesde = $dateDesde;
+        $this->dateHasta = $dateHasta;
         $this->status = $status;
+        $this->exhortoOrigenId = $exhortoOrigenId;
+        $this->juzgadoOrigenNombre = $juzgadoOrigenNombre;
+        $this->numeroExpedienteOrigen = $numeroExpedienteOrigen;
 
         $this->resetPage();
     }
@@ -37,8 +45,12 @@ class TablaExhortos extends Component
             $this->type,
             $this->from,
             $this->to,
-            $this->date,
-            $this->status
+            $this->dateDesde,
+            $this->dateHasta,
+            $this->status,
+            $this->exhortoOrigenId,
+            $this->juzgadoOrigenNombre,
+            $this->numeroExpedienteOrigen
         );
 
         return $exhortosController->exhortos();

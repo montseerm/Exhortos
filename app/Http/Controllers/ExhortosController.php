@@ -11,16 +11,24 @@ class ExhortosController
     public $type;
     public $from;
     public $to;
-    public $date;
+    public $dateDesde;
+    public $dateHasta;
     public $status;
+    public $exhortoOrigenId;
+    public $juzgadoOrigenNombre;
+    public $numeroExpedienteOrigen;
 
-    public function __construct($type = '', $from = '', $to = '', $date = '', $status = '')
+    public function __construct($type = '', $from = '', $to = '', $dateDesde = '', $dateHasta = '', $status = '', $exhortoOrigenId = '', $juzgadoOrigenNombre = '', $numeroExpedienteOrigen = '')
     {
         $this->type = $type;
         $this->from = $from;
         $this->to = $to;
-        $this->date = $date;
+        $this->dateDesde = $dateDesde;
+        $this->dateHasta = $dateHasta;
         $this->status = $status;
+        $this->exhortoOrigenId = $exhortoOrigenId;
+        $this->juzgadoOrigenNombre = $juzgadoOrigenNombre;
+        $this->numeroExpedienteOrigen = $numeroExpedienteOrigen;
     }
 
     public function index()
@@ -81,12 +89,28 @@ class ExhortosController
             $exhortos->where('to', $this->to);
         }
 
-        if ($this->date) {
-            $exhortos->whereDate('created_at', $this->date);
+        if ($this->dateDesde) {
+            $exhortos->whereDate('created_at', '>=', $this->dateDesde);
+        }
+
+        if ($this->dateHasta) {
+            $exhortos->whereDate('created_at', '<=', $this->dateHasta);
         }
 
         if ($this->status !== '') {
             $exhortos->where('response.success', $this->status);
+        }
+
+        if ($this->exhortoOrigenId) {
+            $exhortos->where('request.exhortoOrigenId', $this->exhortoOrigenId);
+        }
+
+        if ($this->juzgadoOrigenNombre) {
+            $exhortos->where('request.juzgadoOrigenNombre', 'like', '%' . $this->juzgadoOrigenNombre . '%');
+        }
+
+        if ($this->numeroExpedienteOrigen) {
+            $exhortos->where('request.numeroExpedienteOrigen', 'like', '%' . $this->numeroExpedienteOrigen . '%');
         }
 
         return $exhortos->paginate(10);

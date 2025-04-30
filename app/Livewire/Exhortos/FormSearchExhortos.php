@@ -17,8 +17,12 @@ class FormSearchExhortos extends Component
     public $identityTo;
     public $catalogTo;
     public $to;
-    public $date;
+    public $dateDesde;
+    public $dateHasta;
     public $status;
+    public $exhortoOrigenId;
+    public $juzgadoOrigenNombre;
+    public $numeroExpedienteOrigen;
 
     public function mount()
     {
@@ -27,8 +31,12 @@ class FormSearchExhortos extends Component
         $this->from = '';
         $this->identityTo = '';
         $this->to = '';
-        $this->date = '';
+        $this->dateDesde = '';
+        $this->dateHasta = '';
         $this->status = '';
+        $this->exhortoOrigenId = '';
+        $this->juzgadoOrigenNombre = '';
+        $this->numeroExpedienteOrigen = '';
 
         $this->catalogFrom = [];
         $this->catalogTo = [];
@@ -102,10 +110,25 @@ class FormSearchExhortos extends Component
         $type = $this->type;
         $from = $this->from;
         $to = $this->to;
-        $date = $this->date;
+        $dateDesde = $this->dateDesde;
+        $dateHasta = $this->dateHasta;
         $status = $this->status == 'success' ? true : ($this->status == 'error' ? false : '');
+        $exhortoOrigenId = $this->exhortoOrigenId;
+        $juzgadoOrigenNombre = $this->juzgadoOrigenNombre;
+        $numeroExpedienteOrigen = $this->numeroExpedienteOrigen;
 
-        $this->dispatch('search', type: $type, from: $from, to: $to, date: $date, status: $status);
+        $this->dispatch(
+            'search',
+            type: $type,
+            from: $from,
+            to: $to,
+            dateDesde: $dateDesde,
+            dateHasta: $dateHasta,
+            status: $status,
+            exhortoOrigenId: $exhortoOrigenId,
+            juzgadoOrigenNombre: $juzgadoOrigenNombre,
+            numeroExpedienteOrigen: $numeroExpedienteOrigen
+        );
     }
 
     public function render()
