@@ -41,6 +41,12 @@ RUN apt-get update && apt-get install -y \
 # Habilita el módulo de reescritura de Apache
 RUN a2enmod rewrite
 
+# Configuración personalizada de PHP
+RUN echo "upload_max_filesize = 50M" > /usr/local/etc/php/conf.d/custom.ini \
+    && echo "post_max_size = 50M" >> /usr/local/etc/php/conf.d/custom.ini \
+    && echo "error_reporting = E_ALL & ~E_WARNING & ~E_DEPRECATED" >> /usr/local/etc/php/conf.d/custom.ini \
+    && echo "display_errors = Off" >> /usr/local/etc/php/conf.d/custom.ini
+
 # Actualizando el puerto de Apache
 RUN sed -i 's/Listen 80/Listen 8080/g' /etc/apache2/ports.conf && \
     sed -i 's/<VirtualHost \*:80>/<VirtualHost *:8080>/g' /etc/apache2/sites-available/000-default.conf
