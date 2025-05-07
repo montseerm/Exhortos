@@ -162,7 +162,7 @@
                                         Exhorto Origen Id
                                     </label>
                                 </div>
-                                <div class="mt-3 md:mt-8">
+                                <div class="mt-3">
                                     <input type="text" id="exhortoOrigenId" wire:model.live="exhortoOrigenId"
                                         class="bg-gray-50 border border-gray-300 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 w-full p-2.5">
                                 </div>
@@ -176,7 +176,7 @@
                                         Juzgado Origen
                                     </label>
                                 </div>
-                                <div class="mt-3 md:mt-8">
+                                <div class="mt-3">
                                     <input type="text" id="exhortoOrigenId" wire:model.live="juzgadoOrigenNombre"
                                         class="bg-gray-50 border border-gray-300 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 w-full p-2.5">
                                 </div>
@@ -190,7 +190,7 @@
                                         Número Expediente Origen
                                     </label>
                                 </div>
-                                <div class="mt-3 md:mt-8">
+                                <div class="mt-3">
                                     <input type="text" id="exhortoOrigenId" wire:model.live="numeroExpedienteOrigen"
                                         class="bg-gray-50 border border-gray-300 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 w-full p-2.5">
                                 </div>
