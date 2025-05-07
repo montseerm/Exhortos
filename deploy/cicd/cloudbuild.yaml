@@ -1,0 +1,40 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - '-f'
+      - 'deploy/docker/Dockerfile'
+      - '-t'
+      - 'northamerica-south1-docker.pkg.dev/tsjcdmx-k8s-prd/conatrib/exhortos:${_IMAGE_VERSION}'
+      - '.'
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - >-
+        northamerica-south1-docker.pkg.dev/tsjcdmx-k8s-prd/conatrib/exhortos:${_IMAGE_VERSION}
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - deploy
+      - apply
+      - '--file=deploy/cicd/clouddeploy.yaml'
+      - '--region=northamerica-south1'
+      - '--project=tsjcdmx-k8s-prd'
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - deploy
+      - releases
+      - create
+      - 'exhortos-release-${_RELEASE_VERSION}'
+      - '--project=tsjcdmx-k8s-prd'
+      - '--region=northamerica-south1'
+      - '--delivery-pipeline=exhortos-cd'
+      - '--skaffold-file=deploy/skaffold.yaml'
+      - '--images=app-image=northamerica-south1-docker.pkg.dev/tsjcdmx-k8s-prd/conatrib/exhortos:${_IMAGE_VERSION}'
+options:
+  logging: CLOUD_LOGGING_ONLY
+substitutions:
+  _DEPLOYMENT_ENV: dev
+  _IMAGE_VERSION: '1.0.0-${BUILD_ID:0:8}'
+  _RELEASE_VERSION: '${BUILD_ID:0:8}'

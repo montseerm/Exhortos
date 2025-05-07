@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "exhortos-api-backendconfig"}'
+  labels:
+    app: exhortos-api
+  name: exhortos-api
+  namespace: conatrib
+spec:
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 8080
+  selector:
+    app: exhortos-api
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
