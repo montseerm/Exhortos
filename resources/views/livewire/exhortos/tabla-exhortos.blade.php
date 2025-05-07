@@ -153,6 +153,6 @@
 
     {{-- Pagination --}}
     <div class="px-3 mt-6 mb-6">
-        {{ $this->exhortos->links() }}
+        {{ $this->exhortos->links(data: ['scrollTo' => false]) }}
     </div>
 </div>
