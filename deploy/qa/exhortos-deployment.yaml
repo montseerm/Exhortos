@@ -91,7 +91,7 @@ spec:
         - name: APACHE_DOCUMENT_ROOT
           value: /var/www/html/public
         - name: TZ
-          value: "America/Mexico_City
+          value: "America/Mexico_City"
         image: "app-image"
         command: ["php", "artisan", "migrate", "--force"]
         resources:
@@ -116,7 +116,7 @@ spec:
         - name: APACHE_DOCUMENT_ROOT
           value: /var/www/html/public
         - name: TZ
-          value: "America/Mexico_City
+          value: "America/Mexico_City"
         image: "app-image"
         imagePullPolicy: IfNotPresent
         name: exhortos-sha256-1
