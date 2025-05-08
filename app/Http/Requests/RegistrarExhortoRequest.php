@@ -73,7 +73,7 @@ class RegistrarExhortoRequest extends FormRequest
             'promoventes.*.esPersonaMoral' => 'required|boolean',
             'promoventes.*.tipoParte' => 'required|integer|in:0,1,2',
             'promoventes.*.tipoParteNombre' => 'nullable|string',
-            'promoventes.*.correoElectronico' => 'required|string|max:200',
+            'promoventes.*.correoElectronico' => 'string|max:200',
             'promoventes.*.telefono' => 'nullable|string|max:20',
         ];
     }
@@ -89,7 +89,7 @@ class RegistrarExhortoRequest extends FormRequest
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(
-            $this->message->error('Error en la validación de los datos.', 422, $validator->errors()->all())
+            $this->message->error('API Exhortos: Error en la validación de los datos.', 422, $validator->errors()->all())
         );
     }
 }
