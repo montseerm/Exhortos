@@ -73,7 +73,7 @@ class RegistrarExhortoRequest extends FormRequest
             'promoventes.*.esPersonaMoral' => 'required|boolean',
             'promoventes.*.tipoParte' => 'required|integer|in:0,1,2',
             'promoventes.*.tipoParteNombre' => 'nullable|string',
-            'promoventes.*.correoElectronico' => 'string|max:200',
+            'promoventes.*.correoElectronico' => 'nullable|string|max:200',
             'promoventes.*.telefono' => 'nullable|string|max:20',
         ];
     }
