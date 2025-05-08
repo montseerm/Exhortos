@@ -8,6 +8,7 @@ profiles:
         - qa/exhortos-svc.yaml
         - qa/exhortos-bknd.yaml
         - qa/exhortos-ingress.yaml
+        - qa/exhortos-secrets.yaml
   - name: prod
     manifests:
       rawYaml:
