@@ -7,14 +7,51 @@ use App\Models\RegistrarExhortoModel;
 
 class Estadistica
 {
-    public function totalExhortosEnviados()
+    /**
+     * Validación OPC: Se valida que los archivos enviados sean los mismos que los recibidos.
+     * 
+     * Validación aplicada a partir de la fecha 2025-05-07.
+     */
+    public function countExhortosValidation($baseQuery): int
     {
-        return RegistrarExhortoModel::where('type', 'send')->has('archivos')->count();
+        // Exhortos antes de la validación
+        $beforeValidationCount = (clone $baseQuery)
+            ->whereDate('created_at', '<=', '2025-05-07')
+            ->count();
+
+        // Exhortos después de la validación
+        $afterValidation = (clone $baseQuery)
+            ->whereDate('created_at', '>', '2025-05-07')
+            ->get();
+
+        $validAfterCount = $afterValidation->filter(function ($exhorto) {
+            $totalRequest = count($exhorto->request['archivos'] ?? []);
+            $totalRecibidos = $exhorto->archivos->count();
+            return $totalRequest === $totalRecibidos;
+        })->count();
+
+        return $beforeValidationCount + $validAfterCount;
     }
+
+
+
+    public function totalExhortosEnviados(): int
+    {
+        $exhortos = RegistrarExhortoModel::where('type', 'send')
+            ->where('response.success', true)
+            ->has('archivos');
+
+        return $this->countExhortosValidation($exhortos);
+    }
+
 
     public function totalExhortosRecibidos()
     {
-        return RegistrarExhortoModel::where('type', 'receive')->has('archivos')->count();
+        $exhortos = RegistrarExhortoModel::where('type', 'receive')
+            ->where('response.success', true)
+            ->has('archivos');
+
+        return $this->countExhortosValidation($exhortos);
     }
 
     public function totalExhortosRecibidosConRespuesta()
