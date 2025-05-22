@@ -12,26 +12,25 @@ class Estadistica
      * 
      * Validación aplicada a partir de la fecha 2025-05-07.
      */
-    public function countExhortosValidation($baseQuery): int
+    public function countExhortosValidation($exhortos): int
     {
-        // Exhortos antes de la validación
-        $beforeValidationCount = (clone $baseQuery)
-            ->whereDate('created_at', '<=', '2025-05-07')
-            ->count();
+        $exhortosBeforeValidation = $exhortos->whereDate('created_at', '<=', '2025-05-07')->count();
+        $exhortosAfterValidation = $exhortos->whereDate('created_at', '>', '2025-05-07')->with('archivos')->get();
 
-        // Exhortos después de la validación
-        $afterValidation = (clone $baseQuery)
-            ->whereDate('created_at', '>', '2025-05-07')
-            ->get();
+        $validCount = 0;
 
-        $validAfterCount = $afterValidation->filter(function ($exhorto) {
-            $totalRequest = count($exhorto->request['archivos'] ?? []);
-            $totalRecibidos = $exhorto->archivos->count();
-            return $totalRequest === $totalRecibidos;
-        })->count();
+        foreach ($exhortosAfterValidation as $exhorto) {
+            $totalArchivosRequest = count($exhorto->request['archivos'] ?? []);
+            $totalArchivosRecibidos = $exhorto->archivos->count();
 
-        return $beforeValidationCount + $validAfterCount;
+            if ($totalArchivosRequest === $totalArchivosRecibidos) {
+                $validCount++;
+            }
+        }
+
+        return $validCount + $exhortosBeforeValidation;
     }
+
 
 
 
