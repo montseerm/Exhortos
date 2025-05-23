@@ -15,10 +15,10 @@ class DashboardController
 
     public function index()
     {
-        $exhortosEnviados = $this->exhortosEnviados();
-        $exhortosEnviadosChart = $this->exhortosEnviadosChart();
         $exhortosRecibidos = $this->exhortosRecibidos();
         $exhortosRecibidosChart = $this->exhortosRecibidosChart();
+        $exhortosEnviados = $this->exhortosEnviados();
+        $exhortosEnviadosChart = $this->exhortosEnviadosChart();
         $exhortosEnviadosPorEstadoChart = $this->exhortosEnviadosPorEstadoChart();
         $exhortosRecibidosPorEstadoChart = $this->exhortosRecibidosPorEstadoChart();
 
