@@ -33,15 +33,7 @@ class ExhortosController
 
     public function index()
     {
-        $totalRegistros = $this->totalRegistros();
-        $totalRegistrosSuccess = $this->totalRegistrosSuccess();
-        $totalRegistrosError = $this->totalRegistrosError();
-
-        return view('exhortos.index', compact(
-            'totalRegistros',
-            'totalRegistrosSuccess',
-            'totalRegistrosError',
-        ));
+        return view('exhortos.index');
     }
 
     public function show($id)
@@ -56,21 +48,6 @@ class ExhortosController
         ])->findOrFail($id);
 
         return view('exhortos.show', compact('exhorto'));
-    }
-
-    public function totalRegistros()
-    {
-        return RegistrarExhortoModel::count();
-    }
-
-    public function totalRegistrosSuccess()
-    {
-        return RegistrarExhortoModel::where('response.success', true)->count();
-    }
-
-    public function totalRegistrosError()
-    {
-        return RegistrarExhortoModel::where('response.success', false)->count();
     }
 
     public function exhortos()
