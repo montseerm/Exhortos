@@ -2,6 +2,11 @@
     {{-- Form Search --}}
     @livewire('exhortos.form-search-exhortos')
 
+    {{-- Pagination --}}
+    <div class="px-3 mt-6 mb-6">
+        {{ $this->exhortos->links(data: ['scrollTo' => false]) }}
+    </div>
+
     {{-- Exhortos --}}
     <div class="grid grid-cols-1 px-3">
         @forelse($this->exhortos as $exhorto)
