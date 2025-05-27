@@ -7,125 +7,130 @@ use App\Models\RegistrarExhortoModel;
 
 class Estadistica
 {
+    public $inicio;
+    public $fin;
     private $generalQueryExhortosRecibidos;
     private $generalQueryExhortosEnviados;
 
-    public function __construct()
+    public function __construct(string|null $inicio = null, string|null $fin = null)
     {
-        $this->generalQueryExhortosRecibidos = RegistrarExhortoModel::select('id', 'request.archivos', 'created_at')
-            ->where('type', 'receive')
-            ->where('response.success', true)
-            ->has('archivos')
-            ->with('archivos:id,registrar_exhorto_model_id');
+        $this->inicio = $inicio;
+        $this->fin = $fin;
 
-        $this->generalQueryExhortosEnviados = RegistrarExhortoModel::select('id', 'request.archivos', 'created_at')
-            ->where('type', 'send')
-            ->where('response.success', true)
-            ->has('archivos')
-            ->with('archivos:id,registrar_exhorto_model_id');
+        $this->initializeQueries();
     }
 
-    /**
-     * Validación: Se valida que los archivos enviados sean los mismos que los recibidos.
-     * 
-     * Validación aplicada a partir de la fecha 2025-05-07.
-     */
-    private function countExhortosValidation($exhortos): int
+    private function initializeQueries()
     {
-        $exhortosBeforeValidation = (clone $exhortos)
-            ->whereDate('created_at', '<=', '2025-05-07')
-            ->count();
+        $this->generalQueryExhortosRecibidos = RegistrarExhortoModel::where('type', 'receive')
+            ->where('response.success', true)
+            ->where('complete', true);
 
-        $validCount = 0;
+        $this->generalQueryExhortosEnviados = RegistrarExhortoModel::where('type', 'send')
+            ->where('response.success', true)
+            ->where('complete', true);
 
-        (clone $exhortos)
-            ->whereDate('created_at', '>', '2025-04-08')
-            ->chunk(100, function ($chunk) use (&$validCount) {
-                foreach ($chunk as $exhorto) {
-                    $totalArchivosRequest = count($exhorto->request['archivos'] ?? []);
-                    $totalArchivosRecibidos = $exhorto->archivos->count();
+        if ($this->inicio) {
+            $this->generalQueryExhortosRecibidos->whereDate('created_at', '>=', $this->inicio);
+            $this->generalQueryExhortosEnviados->whereDate('created_at', '>=', $this->inicio);
+        }
 
-                    if ($totalArchivosRequest === $totalArchivosRecibidos) {
-                        $validCount++;
-                    }
-                }
-            });
-
-        return $validCount + $exhortosBeforeValidation;
+        if ($this->fin) {
+            $this->generalQueryExhortosRecibidos->whereDate('created_at', '<=', $this->fin);
+            $this->generalQueryExhortosEnviados->whereDate('created_at', '<=', $this->fin);
+        }
     }
 
+    public function setInicio(string|null $inicio): void
+    {
+        $this->inicio = $inicio;
+        $this->initializeQueries();
+    }
+
+    public function setFin(string|null $fin): void
+    {
+        $this->fin = $fin;
+        $this->initializeQueries();
+    }
 
     public function totalExhortosEnviados(): int
     {
-        $exhortos = $this->generalQueryExhortosEnviados;
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosEnviados->count();
 
-        return $this->countExhortosValidation($exhortos);
+        return $exhortos;
     }
 
-
-    public function totalExhortosRecibidos()
+    public function totalExhortosRecibidos(): int
     {
-        $exhortos = (clone $this->generalQueryExhortosRecibidos);
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosRecibidos->count();
 
-        return $this->countExhortosValidation($exhortos);
+        return $exhortos;
     }
 
-    public function totalExhortosRecibidosConRespuesta()
+    public function totalExhortosRecibidosConRespuesta(): int
     {
-        $exhortos = (clone $this->generalQueryExhortosRecibidos)
-            ->has('respuestas');
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosRecibidos->has('respuestas')->count();
 
-        return $this->countExhortosValidation($exhortos);
+        return $exhortos;
     }
 
-    public function totalExhortosRecibidosSinRespuesta()
+    public function totalExhortosRecibidosSinRespuesta(): int
     {
-        $exhortos = (clone $this->generalQueryExhortosRecibidos)
-            ->doesntHave('respuestas');
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosRecibidos->doesntHave('respuestas')->count();
 
-        return $this->countExhortosValidation($exhortos);
+        return $exhortos;
     }
 
-    public function totalExhortosEnviadosConRespuesta()
+    public function totalExhortosEnviadosConRespuesta(): int
     {
-        $exhortos = (clone $this->generalQueryExhortosEnviados)
-            ->has('respuestas');
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosEnviados->has('respuestas')->count();
 
-        return $this->countExhortosValidation($exhortos);
+        return $exhortos;
     }
 
-    public function totalExhortosEnviadosSinRespuesta()
+    public function totalExhortosEnviadosSinRespuesta(): int
     {
-        $exhortos = (clone $this->generalQueryExhortosEnviados)
-            ->doesntHave('respuestas');
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosEnviados->doesntHave('respuestas')->count();
 
-        return $this->countExhortosValidation($exhortos);
+        return $exhortos;
     }
 
     public function totalExhortosRecibidosPorEstado()
     {
-        return EstadoModel::all()->map(function ($estado) {
-            $query = $estado->exhortosRecibidos()
+        return EstadoModel::select('name')->get()->map(function ($estado) {
+            $exhortos = $estado->exhortosRecibidos()
                 ->where('response.success', true)
-                ->has('archivos');
+                ->where('complete', true)
+                ->whereDate('created_at', '>=', $this->inicio)
+                ->whereDate('created_at', '<=', $this->fin)
+                ->count();
 
             return [
                 'name' => $estado->name,
-                'total' => $this->countExhortosValidation($query),
+                'total' => $exhortos,
             ];
         });
     }
 
     public function totalExhortosEnviadosPorEstado()
     {
-        return EstadoModel::all()->map(function ($estado) {
-            $query = $estado->exhortosEnviados()
+        return EstadoModel::select('name')->get()->map(function ($estado) {
+            $exhortos = $estado->exhortosEnviados()
                 ->where('response.success', true)
-                ->has('archivos');
+                ->where('complete', true)
+                ->whereDate('created_at', '>=', $this->inicio)
+                ->whereDate('created_at', '<=', $this->fin)
+                ->count();
 
             return [
                 'name' => $estado->name,
-                'total' => $this->countExhortosValidation($query),
+                'total' => $exhortos,
             ];
         });
     }

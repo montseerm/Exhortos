@@ -15,9 +15,12 @@ class DashboardController
 
     public function index()
     {
+        $this->estadistica->setInicio('2024-01-01');
+        $this->estadistica->setFin('2025-05-30');
+
+        $exhortosEnviados = $this->exhortosEnviados();
         $exhortosRecibidos = $this->exhortosRecibidos();
         $exhortosRecibidosChart = $this->exhortosRecibidosChart();
-        $exhortosEnviados = $this->exhortosEnviados();
         $exhortosEnviadosChart = $this->exhortosEnviadosChart();
         $exhortosEnviadosPorEstadoChart = $this->exhortosEnviadosPorEstadoChart();
         $exhortosRecibidosPorEstadoChart = $this->exhortosRecibidosPorEstadoChart();

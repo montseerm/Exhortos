@@ -19,6 +19,9 @@ class RegistrarExhortoModel extends Model
         'to',
         'request',
         'response',
+        'complete',
+        'created_at',
+        'updated_at',
     ];
 
     public function fromEstado()
