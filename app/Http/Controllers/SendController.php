@@ -74,7 +74,10 @@ class SendController
         $toEstado = EstadoModel::find($previousExhorto->to);
 
         $archivo = new Exhorto();
-        return $archivo->archivoExhorto($fromServicio, $toEstado, $previousExhorto, $request);
+        $response = $archivo->archivoExhorto($fromServicio, $toEstado, $previousExhorto, $request);
+        $archivo->updateExhorto($previousExhorto);
+
+        return $response;
     }
 
     /**
