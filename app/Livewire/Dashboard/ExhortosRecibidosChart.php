@@ -47,7 +47,7 @@ class ExhortosRecibidosChart extends Component
     {
         $this->chartData = $this->getChartData();
 
-        $this->dispatch('ExhortosRecibidosChart', charData: $this->chartData);
+        $this->dispatch('exhortosRecibidosChart', charData: $this->chartData);
 
         return view('livewire.dashboard.exhortos-recibidos-chart');
     }

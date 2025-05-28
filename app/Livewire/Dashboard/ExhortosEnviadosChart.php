@@ -28,10 +28,10 @@ class ExhortosEnviadosChart extends Component
         $estadistica = new Estadistica($startOfYear, $endOfYear);
 
         return [
-            'labels' => ['Recibidos con respuesta', 'Recibidos sin respuesta'],
+            'labels' => ['Enviados con respuesta', 'Enviados sin respuesta'],
             'datasets' => [
                 [
-                    'label' => 'Exhortos Recibidos',
+                    'label' => 'Exhortos Enviados',
                     'data' => [
                         $estadistica->totalExhortosEnviadosConRespuesta(),
                         $estadistica->totalExhortosEnviadosSinRespuesta(),

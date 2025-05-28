@@ -17,7 +17,7 @@ var chartInstance = new Chart(ctx, {
     },
 });
 
-Livewire.on("ExhortosRecibidosChart", (event) => {
+Livewire.on("exhortosRecibidosPorEstadoChart", (event) => {
     chartInstance.data = event.charData;
     chartInstance.update();
     chartInstance.resize();
