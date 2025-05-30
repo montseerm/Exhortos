@@ -1,8 +1,6 @@
 import Chart from "chart.js/auto";
 
-const ctx = document
-    .getElementById("exhortosEnviadosPorEstadoChart")
-    .getContext("2d");
+const ctx = document.getElementById("").getContext("2d");
 
 var chartInstance = new Chart(ctx, {
     type: "bar",
@@ -17,7 +15,7 @@ var chartInstance = new Chart(ctx, {
     },
 });
 
-Livewire.on("exhortosEnviadosPorEstadoChart", (event) => {
+Livewire.on("", (event) => {
     chartInstance.data = event.charData;
     chartInstance.update();
     chartInstance.resize();

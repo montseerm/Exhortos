@@ -36,7 +36,7 @@ class ExhortosEnviadosChart extends Component
                         $estadistica->totalExhortosEnviadosConRespuesta(),
                         $estadistica->totalExhortosEnviadosSinRespuesta(),
                     ],
-                    'backgroundColor' => ['#195852', '#1E9282'],
+                    'backgroundColor' => ['rgba(255, 99, 132, 0.5)', 'rgba(255, 159, 64, 0.5)'],
                     'hoverOffset' => 4,
                 ],
             ],

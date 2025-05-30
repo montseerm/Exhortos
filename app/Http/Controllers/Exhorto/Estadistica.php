@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Exhorto;
 
 use App\Models\EstadoModel;
+use App\Models\ServiceModel;
+use Illuminate\Support\Carbon;
 use App\Models\RegistrarExhortoModel;
 
 class Estadistica
@@ -99,6 +101,105 @@ class Estadistica
         $exhortos = $this->generalQueryExhortosEnviados->doesntHave('respuestas')->count();
 
         return $exhortos;
+    }
+
+    public function totalMateriasRecibidasPorMes()
+    {
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosRecibidos->get();
+
+        // Obtener mapa clave => nombre de materias
+        $materias = ServiceModel::raw(function ($collection) {
+            return $collection->aggregate([
+                ['$unwind' => '$materias'],
+                ['$group' => [
+                    '_id' => '$materias.clave',
+                    'nombre' => ['$first' => '$materias.nombre']
+                ]]
+            ]);
+        });
+
+        $mapaMaterias = collect($materias)->pluck('nombre', '_id');
+
+        $meses = [
+            "Enero",
+            "Febrero",
+            "Marzo",
+            "Abril",
+            "Mayo",
+            "Junio",
+            "Julio",
+            "Agosto",
+            "Septiembre",
+            "Octubre",
+            "Noviembre",
+            "Diciembre"
+        ];
+
+        // Materias únicas (nombres) para asegurar que todas estén presentes en todos los meses
+        $nombresMaterias = $mapaMaterias->values()->unique()->sort()->values();
+
+        // Inicializar estructura con ceros
+        $conteo = [];
+        $mesActual = Carbon::now()->month;
+
+        for ($i = 0; $i < $mesActual; $i++) {
+            foreach ($nombresMaterias as $materia) {
+                $conteo[$meses[$i]][$materia] = 0;
+            }
+        }
+
+        // Rellenar con los valores reales
+        foreach ($exhortos as $exhorto) {
+            $clave = $exhorto->request['materiaClave'] ?? null;
+
+            if (!$clave || !isset($mapaMaterias[$clave])) {
+                continue;
+            }
+
+            $nombreMateria = $mapaMaterias[$clave];
+            $mes = $meses[Carbon::parse($exhorto->created_at)->month - 1];
+
+            $conteo[$mes][$nombreMateria]++;
+        }
+
+        return $conteo;
+    }
+
+    public function totalMateriasRecibidas()
+    {
+        $this->initializeQueries();
+        $exhortos = $this->generalQueryExhortosRecibidos->pluck('request.materiaClave')->all();
+
+        $materias = ServiceModel::raw(function ($collection) {
+            return $collection->aggregate([
+                ['$unwind' => '$materias'],
+                ['$group' => [
+                    '_id' => '$materias.clave',
+                    'nombre' => ['$first' => '$materias.nombre']
+                ]]
+            ]);
+        });
+
+        $mapaMaterias = collect($materias)->pluck('nombre', '_id');
+
+        $conteo = [];
+
+        foreach ($exhortos as $clave) {
+            if (!isset($mapaMaterias[$clave])) {
+                continue;
+            }
+
+            $nombre = $mapaMaterias[$clave];
+            $conteo[$nombre] = ($conteo[$nombre] ?? 0) + 1;
+        }
+
+        // Asegurar que todas las materias esten, y si no, se asigna como 0
+        foreach ($mapaMaterias as $nombre) {
+            $conteo[$nombre] = $conteo[$nombre] ?? 0;
+        }
+
+        return $conteo;
     }
 
     public function totalExhortosRecibidosPorEstado()

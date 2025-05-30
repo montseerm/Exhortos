@@ -1,4 +1,6 @@
 <div class="container mx-auto">
+
+    {{-- Búsqueda --}}
     <div class="flex justify-end mb-12">
         <div class="flex flex-col w-60">
             <label for="year_selector"
@@ -14,8 +16,8 @@
         </div>
     </div>
 
-
-    <div class="grid gap-4 grid-cols-3 justify-between items-center h-80">
+    {{-- Totales - Exhortos Recibidos - Exhortos Enviados --}}
+    <div class="grid gap-4 grid-cols-3 justify-between items-center mb-12">
 
         <div class="grid grid-flow-row justify-stretch gap-4 h-full">
             <div class="flex flex-col bg-white shadow-xl rounded-2xl justify-center items-center">
@@ -43,6 +45,17 @@
 
         <div class="h-full">
             <livewire:dashboard.exhortos-enviados-chart :year="$selectedyear" />
+        </div>
+    </div>
+
+    <div class="grid gap-4 grid-cols-2 justify-between items-center mb-12">
+
+        <div class="h-full">
+            <livewire:dashboard.materias-recibidas-chart :year="$selectedyear" />
+        </div>
+
+        <div class="h-full">
+            <livewire:dashboard.materias-recibidas-total-chart :year="$selectedyear" />
         </div>
     </div>
 </div>
