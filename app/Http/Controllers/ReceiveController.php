@@ -60,7 +60,10 @@ class ReceiveController
         $toService = ServiceModel::find($previousExhorto->to);
 
         $exhorto = new Exhorto();
-        return $exhorto->archivoExhorto($fromEstado, $toService, $previousExhorto, $request);
+        $response = $exhorto->archivoExhorto($fromEstado, $toService, $previousExhorto, $request);
+        $exhorto->updateExhorto($previousExhorto);
+
+        return $response;
     }
 
     /**

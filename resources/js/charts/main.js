@@ -1,4 +1,5 @@
 import "./exhortosEnviados";
 import "./exhortosRecibidos";
-import "./exhortosEnviadosPorEstado";
-import "./exhortosRecibidosPorEstado";
+import "./exhortosPorEstado";
+import "./materiasRecibidas";
+import "./materiasRecibidasTotal";

@@ -42,6 +42,17 @@ class Exhorto
         return $response;
     }
 
+    public function updateExhorto($previousExhorto)
+    {
+        $totalArchivosRequest = count($previousExhorto->request['archivos'] ?? []);
+        $totalArchivosRecibidos = $previousExhorto->archivos->count();
+
+        $previousExhorto->complete = ($totalArchivosRequest === $totalArchivosRecibidos);
+        $previousExhorto->save();
+
+        return $previousExhorto;
+    }
+
     public function saveExhorto($type, $from, $to, $request, $response)
     {
         $registrar = new RegistrarExhortoModel();
@@ -50,6 +61,7 @@ class Exhorto
         $registrar->to = $to->id;
         $registrar->request = $request->all();
         $registrar->response = $response;
+        $registrar->complete = false;
         $registrar->save();
     }
 

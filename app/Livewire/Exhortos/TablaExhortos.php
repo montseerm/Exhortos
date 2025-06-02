@@ -41,19 +41,21 @@ class TablaExhortos extends Component
     #[Computed]
     public function exhortos()
     {
-        $exhortosController = new ExhortosController(
-            $this->type,
-            $this->from,
-            $this->to,
-            $this->dateDesde,
-            $this->dateHasta,
-            $this->status,
-            $this->exhortoOrigenId,
-            $this->juzgadoOrigenNombre,
-            $this->numeroExpedienteOrigen
-        );
+        $exhortosController = new ExhortosController();
 
-        return $exhortosController->exhortos();
+        $exhortosController->setSearch([
+            'type' => $this->type,
+            'from' => $this->from,
+            'to' => $this->to,
+            'dateDesde' => $this->dateDesde,
+            'dateHasta' => $this->dateHasta,
+            'status' => $this->status,
+            'exhortoOrigenId' => $this->exhortoOrigenId,
+            'juzgadoOrigenNombre' => $this->juzgadoOrigenNombre,
+            'numeroExpedienteOrigen' => $this->numeroExpedienteOrigen
+        ]);
+
+        return $exhortosController->search();
     }
 
     public function render()

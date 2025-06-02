@@ -2,6 +2,11 @@
     {{-- Form Search --}}
     @livewire('exhortos.form-search-exhortos')
 
+    {{-- Pagination --}}
+    <div class="px-3 mt-6 mb-6">
+        {{ $this->exhortos->links(data: ['scrollTo' => false]) }}
+    </div>
+
     {{-- Exhortos --}}
     <div class="grid grid-cols-1 px-3">
         @forelse($this->exhortos as $exhorto)
@@ -108,12 +113,16 @@
                 <div class="pb-2">
                     <h3 class="pb-2 font-medium">Archivos</h3>
                     <p class="text-sm text-gray-500">
-                        @if($exhorto->archivos()->count() === count($exhorto->request['archivos']))
-                        <span class="px-2 font-semibold rounded-md bg-green-100 text-green-800">
+                        @if($exhorto->archivos()->count() === 0)
+                        <span class="px-2 font-semibold rounded-md bg-red-100 text-red-800">
+                            {{ $exhorto->archivos()->count() }} / {{count($exhorto->request['archivos'])}}
+                        </span>
+                        @elseif($exhorto->archivos()->count() != count($exhorto->request['archivos']))
+                        <span class="px-2 font-semibold rounded-md bg-yellow-100 text-yellow-800">
                             {{ $exhorto->archivos()->count() }} / {{count($exhorto->request['archivos'])}}
                         </span>
                         @else
-                        <span class="px-2 font-semibold rounded-md bg-yellow-100 text-yellow-800">
+                        <span class="px-2 font-semibold rounded-md bg-green-100 text-green-800">
                             {{ $exhorto->archivos()->count() }} / {{count($exhorto->request['archivos'])}}
                         </span>
                         @endif

@@ -8,40 +8,12 @@ use App\Models\RegistrarExhortoModel;
 
 class ExhortosController
 {
-    public $type;
-    public $from;
-    public $to;
-    public $dateDesde;
-    public $dateHasta;
-    public $status;
-    public $exhortoOrigenId;
-    public $juzgadoOrigenNombre;
-    public $numeroExpedienteOrigen;
 
-    public function __construct($type = '', $from = '', $to = '', $dateDesde = '', $dateHasta = '', $status = '', $exhortoOrigenId = '', $juzgadoOrigenNombre = '', $numeroExpedienteOrigen = '')
-    {
-        $this->type = $type;
-        $this->from = $from;
-        $this->to = $to;
-        $this->dateDesde = $dateDesde;
-        $this->dateHasta = $dateHasta;
-        $this->status = $status;
-        $this->exhortoOrigenId = $exhortoOrigenId;
-        $this->juzgadoOrigenNombre = $juzgadoOrigenNombre;
-        $this->numeroExpedienteOrigen = $numeroExpedienteOrigen;
-    }
+    public array $search;
 
     public function index()
     {
-        $totalRegistros = $this->totalRegistros();
-        $totalRegistrosSuccess = $this->totalRegistrosSuccess();
-        $totalRegistrosError = $this->totalRegistrosError();
-
-        return view('exhortos.index', compact(
-            'totalRegistros',
-            'totalRegistrosSuccess',
-            'totalRegistrosError',
-        ));
+        return view('exhortos.index');
     }
 
     public function show($id)
@@ -58,59 +30,58 @@ class ExhortosController
         return view('exhortos.show', compact('exhorto'));
     }
 
-    public function totalRegistros()
+    public function setSearch(array $search)
     {
-        return RegistrarExhortoModel::count();
+        $this->search = $search;
     }
 
-    public function totalRegistrosSuccess()
+    public function search()
     {
-        return RegistrarExhortoModel::where('response.success', true)->count();
-    }
+        $exhortos = RegistrarExhortoModel::with(
+            [
+                'fromEstado',
+                'fromService',
+                'toEstado',
+                'toService',
+                'archivos',
+                'respuestas'
+            ]
+        );
 
-    public function totalRegistrosError()
-    {
-        return RegistrarExhortoModel::where('response.success', false)->count();
-    }
-
-    public function exhortos()
-    {
-        $exhortos = RegistrarExhortoModel::with(['fromEstado', 'toService', 'archivos', 'respuestas']);
-
-        if ($this->type) {
-            $exhortos->where('type', $this->type);
+        if (isset($this->search['type']) && $this->search['type'] !== '') {
+            $exhortos->where('type', $this->search['type']);
         }
 
-        if ($this->from) {
-            $exhortos->where('from', $this->from);
+        if (isset($this->search['from']) && $this->search['from'] !== '') {
+            $exhortos->where('from', $this->search['from']);
         }
 
-        if ($this->to) {
-            $exhortos->where('to', $this->to);
+        if (isset($this->search['to']) && $this->search['to'] !== '') {
+            $exhortos->where('to', $this->search['to']);
         }
 
-        if ($this->dateDesde) {
-            $exhortos->whereDate('created_at', '>=', $this->dateDesde);
+        if (isset($this->search['dateDesde']) && $this->search['dateDesde'] !== '') {
+            $exhortos->whereDate('created_at', '>=', $this->search['dateDesde']);
         }
 
-        if ($this->dateHasta) {
-            $exhortos->whereDate('created_at', '<=', $this->dateHasta);
+        if (isset($this->search['dateHasta']) && $this->search['dateHasta'] !== '') {
+            $exhortos->whereDate('created_at', '<=', $this->search['dateHasta']);
         }
 
-        if ($this->status !== '') {
-            $exhortos->where('response.success', $this->status);
+        if (isset($this->search['status']) && $this->search['status'] !== '') {
+            $exhortos->where('response.success', $this->search['status']);
         }
 
-        if ($this->exhortoOrigenId) {
-            $exhortos->where('request.exhortoOrigenId', $this->exhortoOrigenId);
+        if (isset($this->search['exhortoOrigenId']) && $this->search['exhortoOrigenId'] !== '') {
+            $exhortos->where('request.exhortoOrigenId', $this->search['exhortoOrigenId']);
         }
 
-        if ($this->juzgadoOrigenNombre) {
-            $exhortos->where('request.juzgadoOrigenNombre', 'like', '%' . $this->juzgadoOrigenNombre . '%');
+        if (isset($this->search['juzgadoOrigenNombre']) && $this->search['juzgadoOrigenNombre'] !== '') {
+            $exhortos->where('request.juzgadoOrigenNombre', 'like', '%' . $this->search['juzgadoOrigenNombre'] . '%');
         }
 
-        if ($this->numeroExpedienteOrigen) {
-            $exhortos->where('request.numeroExpedienteOrigen', 'like', '%' . $this->numeroExpedienteOrigen . '%');
+        if (isset($this->search['numeroExpedienteOrigen']) && $this->search['numeroExpedienteOrigen'] !== '') {
+            $exhortos->where('request.numeroExpedienteOrigen', 'like', '%' . $this->search['numeroExpedienteOrigen'] . '%');
         }
 
         return $exhortos->paginate(10);
