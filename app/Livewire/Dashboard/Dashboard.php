@@ -15,7 +15,7 @@ class Dashboard extends Component
     public function mount()
     {
         $this->selectedyear = date('Y');
-        $this->years = range(2020, date('Y'));
+        $this->years = range(2025, date('Y'));
     }
 
     #[Computed]

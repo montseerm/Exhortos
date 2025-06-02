@@ -14,5 +14,4 @@ var chartInstance = new Chart(ctx, {
 Livewire.on("materiasRecibidasTotalChart", (event) => {
     chartInstance.data = event.charData;
     chartInstance.update();
-    chartInstance.resize();
 });

@@ -32,6 +32,16 @@ class MateriasRecibidasChart extends Component
         $labels = collect(array_keys($totalMateriasRecibidasPorMes))->values()->all();
         $claves = collect($totalMateriasRecibidasPorMes)->flatMap(fn($val) => array_keys($val))->unique()->values()->all();
 
+        $colores = [
+            "#007f5f",
+            "#2d6a4f",
+            "#375853",
+            "#569182",
+            "#6a9dab",
+            "#79b4b7",
+            "#7fb685"
+        ];
+
         // Preparar datasets
         $datasets = [];
         foreach ($claves as $clave) {
@@ -45,6 +55,8 @@ class MateriasRecibidasChart extends Component
                 'pointStyle' => 'circle',
                 'pointRadius' => 5,
                 'pointHoverRadius' => 10,
+                'backgroundColor' => $colores[array_search($clave, $claves) % count($colores)],
+
             ];
         }
 

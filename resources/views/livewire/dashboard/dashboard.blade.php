@@ -48,6 +48,7 @@
         </div>
     </div>
 
+    {{-- Materias Recibidas - Materias Enviadas --}}
     <div class="grid gap-4 grid-cols-2 justify-between items-center mb-12">
 
         <div class="h-full">
@@ -56,6 +57,12 @@
 
         <div class="h-full">
             <livewire:dashboard.materias-recibidas-total-chart :year="$selectedyear" />
+        </div>
+    </div>
+
+    <div class="grid gap-4 grid-cols-1 justify-between items-center mb-12">
+        <div class="h-full">
+            <livewire:dashboard.exhortos-por-estado-chart :year="$selectedyear" />
         </div>
     </div>
 </div>

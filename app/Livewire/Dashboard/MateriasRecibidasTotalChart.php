@@ -32,12 +32,23 @@ class MateriasRecibidasTotalChart extends Component
         $labels = array_keys($totalMateriasRecibidas);
         $data = array_values($totalMateriasRecibidas);
 
+        $colores = [
+            "#007f5f",
+            "#2d6a4f",
+            "#375853",
+            "#569182",
+            "#6a9dab",
+            "#79b4b7",
+            "#7fb685"
+        ];
+
         return [
             'labels' => $labels,
             'datasets' => [[
                 'label' => 'Materias recibidas',
                 'data' => $data,
                 'hoverOffset' => 4,
+                'backgroundColor' => $colores,
             ]],
         ];
     }
