@@ -6,7 +6,7 @@ var chartInstance = new Chart(ctx, {
     type: "line",
     options: {
         responsive: true,
-        maintainAspectRatio: true,
+        maintainAspectRatio: false,
         scales: {
             y: {
                 beginAtZero: true,

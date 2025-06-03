@@ -1,8 +1,8 @@
 <div class="container mx-auto">
 
     {{-- Búsqueda --}}
-    <div class="flex justify-end mb-12">
-        <div class="flex flex-col w-60">
+    <div class="flex justify-center sm:justify-end mb-12">
+        <div class="flex flex-col w-full sm:w-80 px-4">
             <label for="year_selector"
                 class="text-left text-sm font-medium text-gray-900 uppercase border-b-2 border-teal-600 mb-2">
                 Año
@@ -17,9 +17,9 @@
     </div>
 
     {{-- Totales - Exhortos Recibidos - Exhortos Enviados --}}
-    <div class="grid gap-4 grid-cols-3 justify-between items-center mb-12">
+    <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 justify-between items-center mb-12">
 
-        <div class="grid grid-flow-row justify-stretch gap-4 h-full">
+        <div class="grid grid-flow-row sm:col-span-2 md:col-span-2 lg:col-span-1 justify-stretch gap-4 h-full">
             <div class="flex flex-col bg-white shadow-xl rounded-2xl justify-center items-center">
                 <p class="mb-2 font-sans font-semibold leading-normal uppercase text-sm">
                     Total de Exhortos Recibidos:
@@ -49,7 +49,7 @@
     </div>
 
     {{-- Materias Recibidas - Materias Enviadas --}}
-    <div class="grid gap-4 grid-cols-2 justify-between items-center mb-12">
+    <div class="grid gap-4 grid-cols-1 sm:grid-cols-1 md:grid-cols-2 justify-between items-center mb-12">
 
         <div class="h-full">
             <livewire:dashboard.materias-recibidas-chart :year="$selectedyear" />
