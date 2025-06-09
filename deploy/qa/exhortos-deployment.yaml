@@ -43,6 +43,26 @@ spec:
               esac
           done < /secrets/credentials.txt
 
+          # Extraer IP y puerto de MongoDB de la línea DB_MONGO_URL existente
+          echo "Extrayendo configuración de MongoDB del archivo .env"
+          
+          # Buscar la línea DB_MONGO_URL y extraer host y puerto
+          EXISTING_MONGO_URL=$(grep '^DB_MONGO_URL=' /app/.env | cut -d'=' -f2- | tr -d '"' | tr -d "'" | xargs)
+          
+          if [ ! -z "$EXISTING_MONGO_URL" ]; then
+              echo "URL MongoDB encontrada: $EXISTING_MONGO_URL"
+              
+              # Extraer host y puerto de la URL existente
+              # Patrón: mongodb://usuario:password@IP:PUERTO/
+              DB_MONGO_HOST=$(echo "$EXISTING_MONGO_URL" | sed -n 's/.*@\([^:]*\):[0-9]*\/.*/\1/p')
+              DB_MONGO_PORT=$(echo "$EXISTING_MONGO_URL" | sed -n 's/.*@[^:]*:\([0-9]*\)\/.*/\1/p')
+              
+              echo "Host extraído: $DB_MONGO_HOST"
+              echo "Puerto extraído: $DB_MONGO_PORT"
+          else
+              echo "No se encontró DB_MONGO_URL en el archivo .env"
+          fi
+
           # Reemplazar en el archivo .env
           echo "Actualizando archivo .env"
 
@@ -51,9 +71,10 @@ spec:
           ESCAPED_DB_USERNAME=$(printf '%s\n' "$DB_USERNAME" | sed 's/[\/&]/\\&/g')
           ESCAPED_MONGO_USER=$(printf '%s\n' "$DB_MONGO_USER" | sed 's/[\/&]/\\&/g')
           ESCAPED_MONGO_PASS=$(printf '%s\n' "$DB_MONGO_PASS" | sed 's/[\/&]/\\&/g')
+          ESCAPED_MONGO_HOST=$(printf '%s\n' "$DB_MONGO_HOST" | sed 's/[\/&]/\\&/g')
 
           # Armar URL de Mongo
-          MONGO_URL="mongodb://${ESCAPED_MONGO_USER}:${ESCAPED_MONGO_PASS}@172.19.224.86:27017/"
+          MONGO_URL="mongodb://${ESCAPED_MONGO_USER}:${ESCAPED_MONGO_PASS}@${ESCAPED_MONGO_HOST}:${DB_MONGO_PORT}/"
 
           # Sustituir líneas en .env
           sed -i "s|^DB_USERNAME=.*|DB_USERNAME=$ESCAPED_DB_USERNAME|" /app/.env
