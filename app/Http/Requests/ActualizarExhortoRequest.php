@@ -51,7 +51,7 @@ class ActualizarExhortoRequest extends FormRequest
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(
-            $this->message->error('Error en la validación de los datos.', 422, $validator->errors()->all())
+            $this->message->error('Api Exhortos: Error en la validación de los datos.', 422, $validator->errors()->all())
         );
     }
 }
