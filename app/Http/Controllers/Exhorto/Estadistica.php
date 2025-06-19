@@ -106,7 +106,7 @@ class Estadistica
     public function totalMateriasRecibidasPorMes()
     {
         $this->initializeQueries();
-        $exhortos = $this->generalQueryExhortosRecibidos->get();
+        $exhortos = $this->generalQueryExhortosRecibidos->select('request', 'created_at')->cursor();
 
         // Obtener mapa clave => nombre de materias
         $materias = ServiceModel::raw(function ($collection) {
