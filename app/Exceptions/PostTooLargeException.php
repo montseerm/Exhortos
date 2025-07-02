@@ -25,9 +25,11 @@ class PostTooLargeException extends Exception
      */
     public function render()
     {
-        return Message::error('Exhortos API: El tamaño del archivo es demasiado grande', 413, [
+        return Message::error('Exhortos API: El tamaño de la petición es demasiado grande', 413, [
             'max_upload_size' => ini_get('upload_max_filesize'),
             'max_post_size' => ini_get('post_max_size'),
+            'current_upload_size' => request()->getContentLength() ?: 0,
+            'data' => request()->all(),
         ]);
     }
 }
