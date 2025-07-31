@@ -29,7 +29,9 @@ class Promocion
 
         $response = $client->post($request, $archivo);
 
-        $this->saveArchivo($previousPromocion, $archivo->info(), $response);
+        $requestToSave = array_merge($request->all(), ['file_details' => $archivo->info()]);
+
+        $this->saveArchivo($previousPromocion, $requestToSave, $response);
 
         return $response;
     }
@@ -43,10 +45,10 @@ class Promocion
         $previousExhorto->promociones()->save($promocion);
     }
 
-    public function saveArchivo($previousPromocion, $fileInfo, $response)
+    public function saveArchivo($previousPromocion, $request, $response)
     {
         $archivo = new PromocionArchivoModel();
-        $archivo->request = $fileInfo;
+        $archivo->request = $request;
         $archivo->response = $response;
         $previousPromocion->archivos()->save($archivo);
     }

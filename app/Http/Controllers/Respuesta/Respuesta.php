@@ -28,7 +28,9 @@ class Respuesta
 
         $response = $client->post($request, $archivo);
 
-        $this->saveArchivo($previousRespuesta, $archivo->info(), $response);
+        $requestToSave = array_merge($request->all(), ['file_details' => $archivo->info()]);
+
+        $this->saveArchivo($previousRespuesta, $requestToSave, $response);
 
         return $response;
     }
@@ -42,10 +44,10 @@ class Respuesta
         $previousExhorto->respuestas()->save($respuesta);
     }
 
-    public function saveArchivo($previousRespuesta, $fileInfo, $response)
+    public function saveArchivo($previousRespuesta, $request, $response)
     {
         $archivo = new RespuestaArchivoModel();
-        $archivo->request = $fileInfo;
+        $archivo->request = $request;
         $archivo->response = $response;
         $previousRespuesta->archivos()->save($archivo);
     }

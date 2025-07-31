@@ -28,7 +28,9 @@ class Exhorto
 
         $response = $client->post($request, $archivo);
 
-        $this->saveArchivo($previousExhorto, $archivo->info(), $response);
+        $requestToSave = array_merge($request->all(), ['file_details' => $archivo->info()]);
+
+        $this->saveArchivo($previousExhorto, $requestToSave, $response);
 
         return $response;
     }
@@ -65,10 +67,10 @@ class Exhorto
         $registrar->save();
     }
 
-    public function saveArchivo($previousExhorto, $fileInfo, $response)
+    public function saveArchivo($previousExhorto, $request, $response)
     {
         $registrar = new RegistrarArchivoModel();
-        $registrar->request = $fileInfo;
+        $registrar->request = $request;
         $registrar->response = $response;
         $previousExhorto->archivos()->save($registrar);
     }
