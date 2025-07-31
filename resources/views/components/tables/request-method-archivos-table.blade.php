@@ -27,13 +27,13 @@
             @forelse($archivos as $archivo)
             <tr class="border-t hover:bg-gray-50">
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo->request['name'] }}
+                    {{ $archivo->request['fileDetails']['name'] }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo->request['size'] }}
+                    {{ $archivo->request['fileDetails']['size'] }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo->request['sha256'] }}
+                    {{ $archivo->request['fileDetails']['sha256'] }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     {{ $archivo->created_at->format('d/m/Y H:i:s') }}
