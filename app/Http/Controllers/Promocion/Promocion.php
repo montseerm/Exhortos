@@ -29,7 +29,7 @@ class Promocion
 
         $response = $client->post($request, $archivo);
 
-        $requestToSave = array_merge($request->all(), ['fileDetails' => $archivo->info()]);
+        $requestToSave = array_merge($request->all(), $archivo->info());
 
         $this->saveArchivo($previousPromocion, $requestToSave, $response);
 

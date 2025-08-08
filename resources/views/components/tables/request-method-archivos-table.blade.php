@@ -12,9 +12,6 @@
                     Tamaño
                 </th>
                 <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Hash SHA-256
-                </th>
-                <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Fecha
                 </th>
                 <th class="py-3 px-6 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -27,13 +24,12 @@
             @forelse($archivos as $archivo)
             <tr class="border-t hover:bg-gray-50">
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo->request['fileDetails']['name'] }}
+                    {{ isset($archivo->request['fileDetails']['name']) ? $archivo->request['fileDetails']['name'] :
+                    $archivo->request['name'] }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo->request['fileDetails']['size'] }}
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                    {{ $archivo->request['fileDetails']['sha256'] }}
+                    {{ isset($archivo->request['fileDetails']['size']) ? $archivo->request['fileDetails']['size'] :
+                    $archivo->request['size'] }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     {{ $archivo->created_at->format('d/m/Y H:i:s') }}

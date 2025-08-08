@@ -28,7 +28,7 @@ class Exhorto
 
         $response = $client->post($request, $archivo);
 
-        $requestToSave = array_merge($request->all(), ['fileDetails' => $archivo->info()]);
+        $requestToSave = array_merge($request->all(), $archivo->info());
 
         $this->saveArchivo($previousExhorto, $requestToSave, $response);
 

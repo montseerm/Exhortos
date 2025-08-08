@@ -89,7 +89,6 @@ class Archivo implements IArchivo
         return [
             'name' => $this->getFileName(),
             'size' => $this->sizeToUnit($this->getFileSize()),
-            'sha256' => $this->getSha256(),
         ];
     }
 }
