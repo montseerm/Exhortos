@@ -43,8 +43,8 @@ RUN a2enmod rewrite
 
     
 # Configuración personalizada de PHP
-RUN echo "upload_max_filesize = 50M" > /usr/local/etc/php/conf.d/custom.ini \
-    && echo "post_max_size = 50M" >> /usr/local/etc/php/conf.d/custom.ini \
+RUN echo "upload_max_filesize = 80M" > /usr/local/etc/php/conf.d/custom.ini \
+    && echo "post_max_size = 80M" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "memory_limit = 512M" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "error_reporting = E_ALL & ~E_WARNING & ~E_DEPRECATED" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "display_errors = Off" >> /usr/local/etc/php/conf.d/custom.ini

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Interfaces\IMessage;
 use App\Rules\PreviousExhorto;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -88,6 +89,13 @@ class RegistrarExhortoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
+        Log::warning('Api Exhortos: Error en la validación de los datos.', [
+            'errors'       => $validator->errors()->all(),
+            'request_data' => $this->all(),
+            'ip_address'   => $this->ip(),
+            'route'        => $this->method() . ' ' . $this->path(),
+        ]);
+
         throw new HttpResponseException(
             $this->message->error('Api Exhortos: Error en la validación de los datos.', 422, $validator->errors()->all())
         );
