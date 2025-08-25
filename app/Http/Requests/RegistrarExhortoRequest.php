@@ -89,10 +89,11 @@ class RegistrarExhortoRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        Log::warning('Api Exhortos: Error en la validación de los datos.', [
+        Log::channel('stdout')->warning('Error en la validación de los datos.', [
             'errors'       => $validator->errors()->all(),
             'request_data' => $this->all(),
             'ip_address'   => $this->ip(),
+            'hostname'     => gethostname(),
             'route'        => $this->method() . ' ' . $this->path(),
         ]);
 

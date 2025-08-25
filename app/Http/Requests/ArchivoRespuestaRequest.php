@@ -49,9 +49,9 @@ class ArchivoRespuestaRequest extends FormRequest
      */
     protected function failedValidation(Validator $validator)
     {
-        Log::warning('Api Exhortos: Error en la validación de los datos.', [
+        Log::channel('stdout')->warning('Error en la validación de los datos.', [
             'errors'       => $validator->errors()->all(),
-            'request_data' => $this->all(),
+            'request_data' => $this->except(['archivo']),
             'request_file' => $this->hasFile('archivo') ? [
                 'original_name' => $this->file('archivo')->getClientOriginalName(),
                 'mime_type'     => $this->file('archivo')->getMimeType(),
@@ -59,6 +59,7 @@ class ArchivoRespuestaRequest extends FormRequest
                 'extension'     => $this->file('archivo')->getClientOriginalExtension(),
             ] : null,
             'ip_address'   => $this->ip(),
+            'hostname'     => gethostname(),
             'route'        => $this->method() . ' ' . $this->path(),
         ]);
 
