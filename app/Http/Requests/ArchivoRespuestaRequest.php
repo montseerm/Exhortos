@@ -35,7 +35,7 @@ class ArchivoRespuestaRequest extends FormRequest
         return [
             'exhortoId' => 'required|string',
             'respuestaOrigenId' => 'required|string',
-            'archivo' => 'required|mimes:pdf|max:51200' // 50MB
+            'archivo' => 'required|mimes:pdf|max:81920' // 80MB
         ];
     }
 
