@@ -1,0 +1,18 @@
+db.users.find().pretty()
+db.usuarios.find(); 
+show collections;
+use apiExhortos; 
+show dbs; 
+exit 
+show collections 
+db.users.insertOne({name: "Prueba", email: "prueba@example.com"})
+show collections
+use apiExhortos
+show databases
+exit 
+show collections 
+use apiExhortos; 
+exit 
+show collections
+show collections; 
+use apiExhortos;
