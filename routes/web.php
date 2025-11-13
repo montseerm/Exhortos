@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExhortosController;
 use App\Http\Controllers\TokenLigasController;
+use App\Http\Controllers\AdminUsuariosController;
 
 Route::middleware([
     'auth:sanctum',
@@ -15,6 +16,7 @@ Route::middleware([
     Route::get('/exhortos', [ExhortosController::class, 'index'])->name('exhortos.index');
     Route::get('/exhortos/{id}', [ExhortosController::class, 'show'])->name('exhortos.show');
     Route::get('/token-ligas', [TokenLigasController::class, 'index'])->name('token-ligas.index');
+    Route::get('/admin-usuarios', [AdminUsuariosController::class, 'index'])->name('admin-usuarios.index');
     Route::redirect('/', '/login');
 });
 

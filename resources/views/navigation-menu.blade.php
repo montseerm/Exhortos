@@ -48,7 +48,7 @@
                             <x-dropdown-link href="{{ route('token-ligas.index') }}">
                                 {{ __('Token - Ligas') }}
                             </x-dropdown-link>
-                            <x-dropdown-link href="#">
+                            <x-dropdown-link href="{{ route('admin-usuarios.index') }}">
                                 {{ __('Usuarios') }}
                             </x-dropdown-link>
                         </div>
