@@ -6,8 +6,7 @@
             <div class="alert alert-success">{{ session('message') }}</div>
             @endif
 
-            <div class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left underline-offset-2 
-            hover:bg-teal-800 focus-visible:bg-teal-800 focus-visible:underline focus-visible:outline-none text-white shadow-xl rounded-t-lg">
+            <div class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left text-white shadow-xl rounded-t-lg">
                 <h2 class="text-lg font-semibold">Administración de Usuarios</h2>
             </div>
 
@@ -22,15 +21,14 @@
                     </thead>
 
                     <tbody>
-                        @foreach ($users as $user)
+                        @foreach ($usuarios as $user)
                         <tr class="border-b hover:bg-gray-50">
                             <td class="p-3 border">{{ $user->name }}</td>
                             <td class="p-3 border">{{ $user->email }}</td>
 
                             <td class="p-3 border">
                                 <select class="form-control w-full"
-                                    wire:model="selectRol.{{ $user->id }}">
-                            
+                                    wire:model.change="selectedRoles.{{ $user->id }}">
 
                                     @foreach ($roles as $role)
                                     <option value="{{ $role->name }}">
@@ -38,6 +36,7 @@
                                     </option>
                                     @endforeach
                                 </select>
+
                             </td>
 
                         </tr>
@@ -46,6 +45,6 @@
                 </table>
             </div>
 
-        </div>
+        </div
     </div>
 </div>

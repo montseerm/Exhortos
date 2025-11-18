@@ -8,9 +8,9 @@ use Spatie\Permission\Models\Role;
 
 class AdminUsuarios extends Component
 {
-    public $users;
+    public $usuarios;
     public $roles;
-    public $selectRol = [];
+    public $selectedRoles = [];
 
     public function mount()
     {
@@ -19,29 +19,29 @@ class AdminUsuarios extends Component
 
     public function cargarRoles()
     {
-        $this->users = User::with('roles')->get();
+        $this->usuarios = User::with('roles')->get();
         $this->roles = Role::all();
 
-        foreach ($this->users as $user) {
-            $this->selectRol[$user->id] = $user->roles->pluck('name')->first();
+        foreach ($this->usuarios as $user) {
+            $this->selectedRoles[$user->id] = $user->roles->pluck('name')->first();
         }
     }
 
-    public function actualizaSelectRol($newRol, $idPersona)
+    public function updatedSelectedRoles($newRol, $userId)
     {
-        $userId = explode('.', $idPersona)[1]; // extrae ID
-
         $user = User::find($userId);
 
         if ($user) {
             $user->syncRoles([$newRol]);
         }
 
-        $this->cargarRoles();
+        // refrescar datos
+        // $this->cargarRoles();
 
+        // refrescar tabla pero NO tocar selectedRoles
+        $this->usuarios = User::with('roles')->get();
         session()->flash('message', 'Rol actualizado correctamente');
     }
-
 
     public function render()
     {

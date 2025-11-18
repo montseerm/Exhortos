@@ -12,20 +12,25 @@
                 </div>
 
                 <!-- Navigation Links -->
+                @role('Admin|Operador')
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
                 </div>
+                @endrole
 
+                @role('Admin|Operador')
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link href="{{ route('exhortos.index') }}"
                         :active="request()->routeIs('exhortos.index') || request()->routeIs('exhortos.show')">
                         {{ __('Exhortos') }}
                     </x-nav-link>
                 </div>
+                @endrole
 
                 <!-- Administración Dropdown -->
+                @role('Admin')
                 <x-dropdown class="hidden sm:flex sm:items-center sm:ms-10"
                     :active="request()->routeIs('token-ligas.index')">
                     <x-slot name="trigger">
@@ -54,20 +59,26 @@
                         </div>
                     </x-slot>
                 </x-dropdown>
+                @endrole
 
                 <!-- Reportes -->
+                @role('Admin')
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link href="#">
                         {{ __('Reportes') }}
                     </x-nav-link>
                 </div>
+                @endrole
 
                 <!-- Alertas/Errores -->
+                @role('Admin')
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link href="#">
                         {{ __('Alertas y Errores') }}
                     </x-nav-link>
                 </div>
+                @endrole
+
             </div>
 
 

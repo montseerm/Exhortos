@@ -17,18 +17,22 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run(): void
     {
         //Roles 
-        $adminRole = Role::create(['name' => 'Admin']);
-        $operaRole =  Role::create(['name' => 'Operador']);
+        $adminRole = Role::firstOrCreate(['name' => 'Admin']);
+        $operaRole =  Role::firstOrCreate(['name' => 'Operador']);
 
         //Permisos para operadores
-        Permission::create(['name' => 'ver dashboard']);
-        Permission::create(['name' => 'buscar exhortos']);
+        Permission::firstOrCreate(['name' => 'ver dashboard']);
+        Permission::firstOrCreate(['name' => 'buscar exhortos']);
+        Permission::firstOrCreate(['name' => 'ver administracion']);
+        Permission::firstOrCreate(['name' => 'ver reportes']);
+        Permission::firstOrCreate(['name' => 'ver alertasReportes']);
+
 
         //Asignar permisos a los roles.
         //rol admin: todos los permisos.
-        $adminRole->givePermissionTo(Permission::all());
+        $adminRole->syncPermissions(Permission::all());
 
         //rol operador: permisos especificos 
-        $operaRole->givePermissionTo(['ver dashboard', 'buscar exhortos']);
+        $operaRole->syncPermissions(['ver dashboard', 'buscar exhortos']);
     }
 }
