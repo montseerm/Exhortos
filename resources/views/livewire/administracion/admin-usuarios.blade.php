@@ -3,7 +3,22 @@
 
         <div class="w-full px-3 mb-6">
             @if (session()->has('message'))
-            <div class="alert alert-success">{{ session('message') }}</div>
+            <div x-data="{ show: true }"
+                x-show="show"
+                x-init="setTimeout(() => show = false, 3000)"
+                class="flex items-center p-4 mb-4 text-green-800 bg-green-100 border border-green-300 rounded-lg shadow"
+                role="alert">
+
+                <svg class="w-5 h-5 me-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.707a1 1 0 00-1.414-1.414L9 9.586 7.707 8.293a1 1 0 00-1.414 1.414L9 12.414l4.707-4.707z"
+                        clip-rule="evenodd" />
+                </svg>
+
+                <span class="text-base font-semibold leading-tight">
+                    {{ session('message') }}
+                </span>
+            </div>
             @endif
 
             <div class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left text-white shadow-xl rounded-t-lg">
@@ -45,6 +60,6 @@
                 </table>
             </div>
 
-        </div
+        </div>
     </div>
 </div>
