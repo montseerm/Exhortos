@@ -9,8 +9,19 @@ var chartInstance = new Chart(ctx, {
         maintainAspectRatio: false,
         indexAxis: "y",
         scales: {
-            y: { beginAtZero: true },
-            x: { stacked: false },
+            x: {
+                type: "logarithmic",
+                min: 1,
+                grid: {
+                    display: false,
+                },
+                ticks: {
+                    display: false,
+                },
+            },
+            y: {
+                grid: { display: false },
+            },
         },
     },
 });
