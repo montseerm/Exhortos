@@ -6,7 +6,6 @@
             {{ __('Dashboard') }}
         </h2>
     </x-slot>
-
     @livewire('dashboard.dashboard')
 </x-app-layout>
 
