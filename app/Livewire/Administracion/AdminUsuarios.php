@@ -22,8 +22,8 @@ class AdminUsuarios extends Component
         $this->usuarios = User::with('roles')->get();
         $this->roles = Role::all();
 
-        
-    
+
+
         foreach ($this->usuarios as $user) {
             $this->selectedRoles[$user->id] = $user->roles->pluck('name')->first();
         }
@@ -46,10 +46,6 @@ class AdminUsuarios extends Component
         $this->usuarios = User::with('roles')->get();
 
         session()->flash('message', '¡Rol actualizado correctamente!');
-
-        return $this->redirect(request()->header('Referer'), navigate: true);
-
-        // return redirect()->route('dashboard');
     }
 
     public function render()

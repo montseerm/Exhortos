@@ -17,6 +17,4 @@ class AdminUsuariosController
         //regrsa a la vista 
         return view('administracion.admin-usuarios');
     }
-
-   
 }

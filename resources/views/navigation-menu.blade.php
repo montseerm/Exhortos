@@ -3,6 +3,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
+
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
@@ -11,6 +12,7 @@
                     </a>
                 </div>
 
+                {{ auth()->user() ? auth()->user()->getRoleNames() : 'No logueado' }}
                 <!-- Navigation Links -->
                 @role('Admin|Operador')
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
@@ -227,7 +229,7 @@
                 {{ __('Token - Ligas') }}
             </x-responsive-nav-link>
 
-            <x-responsive-nav-link href="#">
+            <x-responsive-nav-link href="admin-usuarios.index">
                 {{ __('Usuarios') }}
             </x-responsive-nav-link>
 
