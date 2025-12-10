@@ -1,40 +1,14 @@
-###############################################
-#   FASE BASE: PHP 8.2 + Apache (Bookworm)
-###############################################
+# Usa una imagen oficial de PHP con Apache
+FROM php:8.2-apache AS base
 
-# Imagen oficial de PHP con Apache incluida.
-# Variante basada en Debian 12 (bookworm).
-FROM php:8.2-apache-bookworm AS base
-
-
-################################################
-#   CONFIGURACIÓN DE APACHE
-################################################
-
-# Cambiamos el DocumentRoot para que apunte a /public,
-# que es la carpeta de entrada de Laravel.
+# Establece el nuevo DocumentRoot
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
-# Reemplaza todas las referencias al DocumentRoot en Apache.
+# Configura Apache para usar el nuevo DocumentRoot
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
-
-################################################
-#   FIX DE REPOS DEBIAN (NECESARIO EN BOOKWORM)
-################################################
-
-# Debian 12 usa debian.sources en vez de sources.list.
-# Esto evita errores de repos 403.
-RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
-    && sed -i 's|http://security.debian.org|https://security.debian.org|g' /etc/apt/sources.list.d/debian.sources
-
-
-################################################
-#   INSTALACIÓN DE EXTENSIONES Y LIBRERÍAS PHP
-################################################
-
-# Instalamos librerías necesarias para Laravel, GD, PDO, ZIP, SOAP, etc.
+# Instala las extensiones necesarias
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg62-turbo-dev \
@@ -48,124 +22,85 @@ RUN apt-get update && apt-get install -y \
     unzip \
     autoconf \
     pkg-config \
-    \
-    # Configuración de GD para imágenes
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    \
-    # Instalación de extensiones PHP necesarias
     && docker-php-ext-install -j$(nproc) \
-        gd \
-        mbstring \
-        mysqli \
-        pdo_mysql \
-        pdo_sqlite \
-        pgsql \
-        soap \
-        zip \
-        bcmath \
-    \
-    # Limpieza para reducir el peso
+    gd \
+    mbstring \
+    mysqli \
+    pdo_mysql \
+    pdo_sqlite \
+    pgsql \
+    soap \
+    zip \
+    bcmath \
+    && pecl install mongodb-1.20.0 \
+    && docker-php-ext-enable mongodb \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# Habilita el módulo de reescritura de Apache
+RUN a2enmod rewrite
 
-################################################
-#   EXTENSIONES OPCIONALES (DESACTIVADAS)
-################################################
-
-# ======= MongoDB (Opcional) =======
-# Para activarlo solo quita el "#" de estas líneas
-#
-# RUN pecl install mongodb-1.20.0 \
-#     && docker-php-ext-enable mongodb
-#
-# ==================================
-
-
-################################################
-#   HABILITAR MÓDULOS DE APACHE
-################################################
-
-RUN a2enmod rewrite   # Necesario para rutas de Laravel
-
-
-################################################
-#   CONFIGURACIÓN PERSONALIZADA DE PHP
-################################################
-
+# Configuración personalizada de PHP
 RUN echo "upload_max_filesize = 120M" > /usr/local/etc/php/conf.d/custom.ini \
     && echo "post_max_size = 150M" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "memory_limit = 512M" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "error_reporting = E_ALL & ~E_WARNING & ~E_DEPRECATED" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "display_errors = Off" >> /usr/local/etc/php/conf.d/custom.ini
 
+# Actualizando el puerto de Apache
+RUN sed -i 's/Listen 80/Listen 8080/g' /etc/apache2/ports.conf && \
+    sed -i 's/<VirtualHost \*:80>/<VirtualHost *:8080>/g' /etc/apache2/sites-available/000-default.conf
 
-################################################
-#   CAMBIAR PUERTO DE APACHE A 8080
-################################################
-
-RUN sed -i 's/Listen 80/Listen 8080/g' /etc/apache2/ports.conf \
-    && sed -i 's/<VirtualHost \*:80>/<VirtualHost *:8080>/g' /etc/apache2/sites-available/000-default.conf
-
-
-################################################
-#   COPIAR CÓDIGO LARAVEL + COMPOSER INSTALL
-################################################
-
+# Establece el directorio de trabajo
 WORKDIR /var/www/html
 
-# Copiar código del proyecto al contenedor
+# Copia el código fuente al contenedor
 COPY . .
 
-# Copiar binario de Composer
+# Instala Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Instalar dependencias optimizadas para producción
+#RUN composer install
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
 
-
-###############################################
-#   FASE DE BUILD DEL FRONTEND
-###############################################
-
+# ====== FASE DE COMPILACIÓN DE FRONTEND =======
 FROM node:20 AS build
 
+# Establece el directorio de trabajo
 WORKDIR /app
 
-# Copiar archivos necesarios de NPM
+# Copia solo los archivos necesarios para npm
 COPY package.json package-lock.json ./
 
-# Instalar dependencias de Vite + Tailwind
+# Instala las dependencias sin crear un entorno de desarrollo
 RUN npm install
 
-# Copiar carpeta de recursos del frontend
+# Copia el código fuente del frontend
 COPY resources resources
 COPY vite.config.js vite.config.js
 COPY tailwind.config.js tailwind.config.js
 COPY postcss.config.js postcss.config.js
 
-# Compilar assets
+# Compila los assets
 RUN npm run build
 
-
-
-###############################################
-#   FASE FINAL (PRODUCCIÓN)
-###############################################
-
+# ====== FASE FINAL =======
 FROM base AS final
 
-# Copiar frontend compilado hacia Laravel/public
+# Copia los archivos compilados desde la fase de build
 COPY --from=build /app/public /var/www/html/public
+
+# Copia la carpeta build dentro de public
 COPY --from=build /app/public/build /var/www/html/public/build
 
-# Permisos correctos para Laravel
-RUN chown -R www-data:www-data /var/www/html/ \
-    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+# Cambia permisos de almacenamiento y cache
+RUN chown -R www-data:www-data /var/www/html/
+RUN chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Exponer puerto de Apache
+
+# Expone el puerto 8080
 EXPOSE 8080
 
-# Seguridad: Ejecutar como usuario www-data
+# Usa un usuario sin privilegios
 USER www-data
