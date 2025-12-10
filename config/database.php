@@ -136,7 +136,6 @@ return [
             'dsn' => env('DB_MONGO_URL'),
             'database' => env('DB_MONGO_DATABASE'),
         ],
-
     ],
 
     /*

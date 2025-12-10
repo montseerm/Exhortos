@@ -27,11 +27,6 @@ class AdminUsuarios extends Component
         foreach ($this->usuarios as $user) {
             $this->selectedRoles[$user->id] = $user->roles->pluck('name')->first();
         }
-
-        // foreach($this->roles as $rol){
-        //     $this->usuarios
-        // }
-
     }
 
     public function updatedSelectedRoles($newRol, $userId)
