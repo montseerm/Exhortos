@@ -12,7 +12,7 @@
                     </a>
                 </div>
 
-                {{ auth()->user() ? auth()->user()->getRoleNames() : 'No logueado' }}
+                <!-- {{ auth()->user() ? auth()->user()->getRoleNames() : 'No logueado' }} -->
                 <!-- Navigation Links -->
                 @role('Admin|Operador')
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
