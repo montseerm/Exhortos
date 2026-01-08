@@ -141,9 +141,8 @@ class Estadistica
 
         // Inicializar estructura con ceros
         $conteo = [];
-        $mesActual = Carbon::now()->month;
 
-        for ($i = 0; $i < $mesActual; $i++) {
+        for ($i = 0; $i < count($meses); $i++) {
             foreach ($nombresMaterias as $materia) {
                 $conteo[$meses[$i]][$materia] = 0;
             }
