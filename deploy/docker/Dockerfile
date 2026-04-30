@@ -1,5 +1,5 @@
 # Usa una imagen oficial de PHP con Apache
-FROM php:8.2-apache AS base
+FROM php:8.4-apache AS base
 
 # Establece el nuevo DocumentRoot
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
@@ -33,7 +33,7 @@ RUN apt-get update && apt-get install -y \
     soap \
     zip \
     bcmath \
-    && pecl install mongodb-1.20.0 \
+    && pecl install mongodb \
     && docker-php-ext-enable mongodb \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
@@ -97,7 +97,6 @@ COPY --from=build /app/public/build /var/www/html/public/build
 # Cambia permisos de almacenamiento y cache
 RUN chown -R www-data:www-data /var/www/html/
 RUN chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
-
 
 # Expone el puerto 8080
 EXPOSE 8080
