@@ -6,6 +6,9 @@ use App\Models\EstadoModel;
 use App\Models\ServiceModel;
 use App\Models\RegistrarExhortoModel;
 
+use App\Http\Controllers\Tools\Evaluate;
+use App\Http\Controllers\Exhorto\Exhorto;
+
 class ExhortosController
 {
 
@@ -23,11 +26,42 @@ class ExhortosController
             'fromService',
             'toEstado',
             'toService',
-            'archivos:id,registrar_exhorto_model_id,request,created_at', // Solo los campos necesarios
+            'archivos:id,registrar_exhorto_model_id,request,response,created_at', // Solo los campos necesarios
             'respuestas'
         ])->findOrFail($id);
 
-        return view('exhortos.show', compact('exhorto'));
+        $dataExhortoEntidad = $this->showExhortoByFolioSeguimiento($exhorto);
+
+        return view('exhortos.show', compact('exhorto', 'dataExhortoEntidad'));
+    }
+
+    private function showExhortoByFolioSeguimiento($exhorto)
+    {
+        $consultar = new Exhorto();
+        $folioSeguimiento = Evaluate::findFolioSeguimientoByExhorto($exhorto);
+        $data = null;
+
+        if (!$folioSeguimiento) {
+            return null;
+        }
+
+        if ($exhorto->type === 'send') {
+            $fromServicio = $exhorto->fromService;
+            $toEstado = $exhorto->toEstado;
+
+            $data = $consultar->consultarExhorto($fromServicio, $toEstado, $folioSeguimiento);
+        } else if ($exhorto->type === 'receive') {
+            $fromEstado = $exhorto->fromEstado;
+            $toServicio = $exhorto->toService;
+
+            $data = $consultar->consultarExhorto($fromEstado, $toServicio, $folioSeguimiento);
+        }
+
+        if ($data['success'] ?? false) {
+            return $data['data'];
+        }
+
+        return null;
     }
 
     public function setSearch(array $search)

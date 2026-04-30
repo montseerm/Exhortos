@@ -6,7 +6,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExhortosController;
 use App\Http\Controllers\TokenLigasController;
 use App\Http\Controllers\AdminUsuariosController;
-use Illuminate\Auth\Middleware\Authorize;
 
 Route::middleware([
     'auth:sanctum',

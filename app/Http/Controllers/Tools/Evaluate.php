@@ -195,4 +195,24 @@ class Evaluate
                 );
             });
     }
+
+
+    public static function findFolioSeguimientoByExhorto($exhorto): string|null
+    {
+        $archivoConAcuse = $exhorto->archivos
+            ->sortByDesc('created_at')
+            ->first(function ($archivo) {
+                $acuse = $archivo->response['data']['acuse'] ?? null;
+
+                return !is_null($acuse);
+            });
+
+        $folioSeguimiento = null;
+
+        if ($archivoConAcuse) {
+            $folioSeguimiento = $archivoConAcuse->response['data']['acuse']['folioSeguimiento'] ?? null;
+        }
+
+        return $folioSeguimiento;
+    }
 }
