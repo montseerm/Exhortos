@@ -113,20 +113,19 @@
                 <div class="pb-2">
                     <h3 class="pb-2 font-medium">Archivos</h3>
                     <p class="text-sm text-gray-500">
-                        @if($exhorto->archivos()->count() === 0)
+                        @if($exhorto->filesReceived === 0)
                         <span class="px-2 font-semibold rounded-md bg-red-100 text-red-800">
-                            {{ $exhorto->archivos()->count() }} / {{count($exhorto->request['archivos'])}}
+                            {{ $exhorto->filesReceived }} / {{$exhorto->filesRequest}}
                         </span>
-                        @elseif($exhorto->archivos()->count() != count($exhorto->request['archivos']))
+                        @elseif($exhorto->filesReceived != $exhorto->filesRequest)
                         <span class="px-2 font-semibold rounded-md bg-yellow-100 text-yellow-800">
-                            {{ $exhorto->archivos()->count() }} / {{count($exhorto->request['archivos'])}}
+                            {{ $exhorto->filesReceived }} / {{$exhorto->filesRequest}}
                         </span>
                         @else
                         <span class="px-2 font-semibold rounded-md bg-green-100 text-green-800">
-                            {{ $exhorto->archivos()->count() }} / {{count($exhorto->request['archivos'])}}
+                            {{ $exhorto->filesReceived }} / {{$exhorto->filesRequest}}
                         </span>
                         @endif
-
                     </p>
                 </div>
                 {{-- Respuesta --}}
