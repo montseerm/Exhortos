@@ -133,7 +133,10 @@ class ReceiveController
         $toService = ServiceModel::find($previousRespuesta->registro_exhorto->from);
 
         $respuesta = new Respuesta();
-        return $respuesta->archivoRespuesta($fromEstado, $toService, $previousRespuesta, $request);
+        $response = $respuesta->archivoRespuesta($fromEstado, $toService, $previousRespuesta, $request);
+        $respuesta->updateRespuesta($previousRespuesta);
+
+        return $response;
     }
 
     /**

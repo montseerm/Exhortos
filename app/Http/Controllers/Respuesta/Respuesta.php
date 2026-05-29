@@ -35,12 +35,27 @@ class Respuesta
         return $response;
     }
 
+    public function updateRespuesta($previousRespuesta)
+    {
+        $totalArchivosRequest = $previousRespuesta->filesRequest;
+        $totalArchivosRecibidos = $previousRespuesta->archivos->count();
+
+        $previousRespuesta->filesReceived = $totalArchivosRecibidos;
+        $previousRespuesta->complete = ($totalArchivosRequest === $totalArchivosRecibidos);
+        $previousRespuesta->save();
+
+        return $previousRespuesta;
+    }
+
     public function saveRespuesta($type, $previousExhorto, $request, $response)
     {
         $respuesta = new RespuestaExhortoModel();
         $respuesta->type = $type;
         $respuesta->request = $request->all();
         $respuesta->response = $response;
+        $respuesta->filesRequest = count($request->archivos ?? []);
+        $respuesta->filesReceived = 0;
+        $respuesta->complete = false;
         $previousExhorto->respuestas()->save($respuesta);
     }
 
