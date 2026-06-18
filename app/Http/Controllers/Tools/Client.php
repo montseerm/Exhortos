@@ -41,7 +41,7 @@ class Client
         $this->validate();
 
         try {
-            $http = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api']);
+            $http = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api'])->timeout(60);
 
             if ($file) {
                 $http = $http->attach('archivo', $file->getFileBinary(), $file->getFileName(), [
@@ -69,7 +69,7 @@ class Client
         $this->validate();
 
         try {
-            $header = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api']);
+            $header = Http::withoutVerifying()->withHeader('X-API-Key', $this->to->tokens['api'])->timeout(60);
 
             if ($folioSeguimiento) {
                 $response = $header->get($this->to->url[$this->endpoint] . '/' . $folioSeguimiento);
