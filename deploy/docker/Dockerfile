@@ -41,12 +41,17 @@ RUN apt-get update && apt-get install -y \
 # Habilita el módulo de reescritura de Apache
 RUN a2enmod rewrite
 
+# Configuración personalizada de Apache para aumentar el timeout
+RUN echo "Timeout 120" > /etc/apache2/conf-available/custom-timeout.conf \
+    && a2enconf custom-timeout
+
 # Configuración personalizada de PHP
-RUN echo "upload_max_filesize = 500M" > /usr/local/etc/php/conf.d/custom.ini \
-    && echo "post_max_size = 550M" >> /usr/local/etc/php/conf.d/custom.ini \
-    && echo "memory_limit = 1000M" >> /usr/local/etc/php/conf.d/custom.ini \
+RUN echo "upload_max_filesize = 5G" > /usr/local/etc/php/conf.d/custom.ini \
+    && echo "post_max_size = 5G" >> /usr/local/etc/php/conf.d/custom.ini \
+    && echo "memory_limit = -1" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "max_execution_time = 300" >> /usr/local/etc/php/conf.d/custom.ini \
-    && echo "max_input_time = 3600" >> /usr/local/etc/php/conf.d/custom.ini \
+    && echo "max_input_time = -1" >> /usr/local/etc/php/conf.d/custom.ini \
+    && echo "default_socket_timeout = 120" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "error_reporting = E_ALL & ~E_WARNING & ~E_DEPRECATED" >> /usr/local/etc/php/conf.d/custom.ini \
     && echo "display_errors = Off" >> /usr/local/etc/php/conf.d/custom.ini
 
