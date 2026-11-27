@@ -160,9 +160,9 @@
 
     {{-- Proceso: Respuesta Exhorto --}}
     <div x-data="{ isExpanded_RespuestaExhorto: false }" class="max-w-7xl mx-auto divide-y divide-slate-300 mb-4">
-        <button id="controlsAccordionItemOne" type="button"
+        <button id="controlsAccordionItemTwo" type="button"
             class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left underline-offset-2 hover:bg-teal-800 focus-visible:bg-teal-800 focus-visible:underline focus-visible:outline-none text-white shadow-xl rounded-md"
-            aria-controls="accordionItemOne" @click="isExpanded_RespuestaExhorto = ! isExpanded_RespuestaExhorto"
+            aria-controls="accordionItemTwo" @click="isExpanded_RespuestaExhorto = ! isExpanded_RespuestaExhorto"
             :class="isExpanded_RespuestaExhorto ? 'text-onSurfaceStrong font-bold'  : 'text-onSurface font-medium'"
             :aria-expanded="isExpanded_RespuestaExhorto ? 'true' : 'false'">
             <h2 class="text-lg font-semibold tracking-wider">
@@ -174,10 +174,10 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
             </svg>
         </button>
-        <div x-cloak x-show="isExpanded_RespuestaExhorto" id="accordionItemOne" role="region"
-            aria-labelledby="controlsAccordionItemOne" x-collapse class="py-4">
+        <div x-cloak x-show="isExpanded_RespuestaExhorto" id="accordionItemTwo" role="region"
+            aria-labelledby="controlsAccordionItemTwo" x-collapse class="py-4">
 
-            {{-- Título: Método: Registrar Exhorto --}}
+            {{-- Título: Método: Respuesta Exhorto --}}
             <h2 class="p-3  text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
                 Método: Respuesta Exhorto
             </h2>
@@ -197,9 +197,9 @@
 
     {{-- Proceso: Actualizaciones Exhorto --}}
     <div x-data="{ isExpanded_ActualizacionExhorto: false }" class="max-w-7xl mx-auto divide-y divide-slate-300 mb-4">
-        <button id="controlsAccordionItemOne" type="button"
+        <button id="controlsAccordionItemThree" type="button"
             class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left underline-offset-2 hover:bg-teal-800 focus-visible:bg-teal-800 focus-visible:underline focus-visible:outline-none text-white shadow-xl rounded-md"
-            aria-controls="accordionItemOne"
+            aria-controls="accordionItemThree"
             @click="isExpanded_ActualizacionExhorto = ! isExpanded_ActualizacionExhorto"
             :class="isExpanded_ActualizacionExhorto ? 'text-onSurfaceStrong font-bold'  : 'text-onSurface font-medium'"
             :aria-expanded="isExpanded_ActualizacionExhorto ? 'true' : 'false'">
@@ -212,10 +212,10 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
             </svg>
         </button>
-        <div x-cloak x-show="isExpanded_ActualizacionExhorto" id="accordionItemOne" role="region"
-            aria-labelledby="controlsAccordionItemOne" x-collapse class="py-4">
+        <div x-cloak x-show="isExpanded_ActualizacionExhorto" id="accordionItemThree" role="region"
+            aria-labelledby="controlsAccordionItemThree" x-collapse class="py-4">
 
-            {{-- Título: Método: Registrar Exhorto --}}
+            {{-- Título: Método: Actualizar Exhorto --}}
             <h2 class="p-3  text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
                 Método: Actualizar Exhorto
             </h2>
@@ -235,9 +235,9 @@
 
     {{-- Proceso: Consultar Exhorto --}}
     <div x-data="{ isExpanded_ConsultarExhorto: false }" class="max-w-7xl mx-auto divide-y divide-slate-300 mb-4">
-        <button id="controlsAccordionItemOne" type="button"
+        <button id="controlsAccordionItemFour" type="button"
             class="flex w-full items-center justify-between gap-4 bg-teal-700 p-4 text-left underline-offset-2 hover:bg-teal-800 focus-visible:bg-teal-800 focus-visible:underline focus-visible:outline-none text-white shadow-xl rounded-md"
-            aria-controls="accordionItemOne" @click="isExpanded_ConsultarExhorto = ! isExpanded_ConsultarExhorto"
+            aria-controls="accordionItemFour" @click="isExpanded_ConsultarExhorto = ! isExpanded_ConsultarExhorto"
             :class="isExpanded_ConsultarExhorto ? 'text-onSurfaceStrong font-bold'  : 'text-onSurface font-medium'"
             :aria-expanded="isExpanded_ConsultarExhorto ? 'true' : 'false'">
             <h2 class="text-lg font-semibold tracking-wider">
@@ -249,32 +249,69 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
             </svg>
         </button>
-        <div x-cloak x-show="isExpanded_ConsultarExhorto" id="accordionItemOne" role="region"
-            aria-labelledby="controlsAccordionItemOne" x-collapse class="py-4">
+        <div x-cloak x-show="isExpanded_ConsultarExhorto" id="accordionItemFour" role="region"
+            aria-labelledby="controlsAccordionItemFour" x-collapse class="py-4">
 
-            {{-- Título: Método: Registrar Exhorto --}}
-            <h2 class="p-3  text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
+            {{-- Título: Método: Consultar Exhorto --}}
+            <h2 class="p-3 mb-4 text-md font-medium text-gray-900 uppercase tracking-wider border-b-2 border-teal-600">
                 Método: Consultar Exhorto
             </h2>
 
-            {{-- Request y Response --}}
-            <div class="flex flex-row">
-                {{-- Request --}}
-                <div class="w-full px-2">
-                    <div class="bg-white shadow-xl rounded-2xl p-4 mb-4">
-                        @if($dataExhortoEntidad)
+            {{--datos de la consulta de exhorto --}}
 
-                        {{-- Bloque de datos formateados --}}
-                        <div class="bg-slate-800 text-green-400 text-sm font-mono p-4 rounded-xl overflow-x-auto">
-                            <pre><code>{{ json_encode($dataExhortoEntidad, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</code></pre>
+            @if(!empty($dataExhortoEntidad))
+                @php
+                    $camposGeneralesExhorto = collect($dataExhortoEntidad)
+                        ->except(['partes', 'promoventes', 'archivos'])
+                        ->all();
+                @endphp
+
+                <div class="flex flex-row">
+                    <div class="w-full px-2 mb-4">
+                        <div class="bg-white shadow-xl rounded-2xl p-4 overflow-x-auto">
+                            <x-tables.dinamic-table title="Datos del Exhorto" :array="$camposGeneralesExhorto" />
                         </div>
-
-                        @else
-                        <p class="text-gray-500 text-center">No se pudo obtener la información del exhorto.</p>
-                        @endif
                     </div>
                 </div>
-            </div>
+
+                @if(!empty($dataExhortoEntidad['partes']))
+                <div class="flex flex-row mt-4">
+                    <div class="w-full px-2 mb-4">
+                        <div class="bg-white shadow-xl rounded-2xl p-4">
+                            <x-tables.partes-table title="Partes" :partes="$dataExhortoEntidad['partes']" />
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                @if(!empty($dataExhortoEntidad['promoventes']))
+                <div class="flex flex-row mt-4">
+                    <div class="w-full px-2 mb-4">
+                        <div class="bg-white shadow-xl rounded-2xl p-4">
+                            <x-tables.partes-table title="Promoventes" :partes="$dataExhortoEntidad['promoventes']" />
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                @if(!empty($dataExhortoEntidad['archivos']))
+                <div class="flex flex-row mt-4">
+                    <div class="w-full px-2 mb-4">
+                        <div class="bg-white shadow-xl rounded-2xl p-4">
+                            <x-tables.request-archivos-table title="Archivos" :archivos="$dataExhortoEntidad['archivos']" />
+                        </div>
+                    </div>
+                </div>
+                @endif
+            @else
+                <div class="flex flex-row">
+                    <div class="w-full px-2">
+                        <div class="bg-white shadow-xl rounded-2xl p-4 mb-4">
+                            <p class="text-gray-500 text-center">No se pudo obtener la información del exhorto.</p>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 </x-app-layout>

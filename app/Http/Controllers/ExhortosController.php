@@ -11,7 +11,6 @@ use App\Http\Controllers\Exhorto\Exhorto;
 
 class ExhortosController
 {
-
     public array $search;
 
     public function index()
@@ -26,7 +25,7 @@ class ExhortosController
             'fromService',
             'toEstado',
             'toService',
-            'archivos:id,registrar_exhorto_model_id,request,response,created_at', // Solo los campos necesarios
+            'archivos:id,registrar_exhorto_model_id,request,response,created_at', 
             'respuestas'
         ])->findOrFail($id);
 
@@ -45,19 +44,21 @@ class ExhortosController
             return null;
         }
 
+        //  $exhorto pasa a consultarExhorto para que el fallback local utilice los datos específicos del exhorto
+        
         if ($exhorto->type === 'send') {
             $fromServicio = $exhorto->fromService;
             $toEstado = $exhorto->toEstado;
 
-            $data = $consultar->consultarExhorto($fromServicio, $toEstado, $folioSeguimiento);
+            $data = $consultar->consultarExhorto($fromServicio, $toEstado, $folioSeguimiento, $exhorto);
         } else if ($exhorto->type === 'receive') {
             $fromEstado = $exhorto->fromEstado;
             $toServicio = $exhorto->toService;
 
-            $data = $consultar->consultarExhorto($fromEstado, $toServicio, $folioSeguimiento);
+            $data = $consultar->consultarExhorto($fromEstado, $toServicio, $folioSeguimiento, $exhorto);
         }
 
-        if ($data['success'] ?? false) {
+        if (($data['success'] ?? false) && isset($data['data'])) {
             return $data['data'];
         }
 

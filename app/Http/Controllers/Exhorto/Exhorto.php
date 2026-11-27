@@ -8,7 +8,6 @@ use App\Models\RegistrarArchivoModel;
 use App\Http\Controllers\Tools\Client;
 use App\Http\Controllers\Tools\Archivo;
 
-
 class Exhorto
 {
     public function registrarExhorto($type, $from, $to, $request)
@@ -35,13 +34,93 @@ class Exhorto
         return $response;
     }
 
-    public function consultarExhorto($from, $to, $folioSeguimiento)
+    public function consultarExhorto($from, $to, $folioSeguimiento, $exhorto = null)
     {
-        $client = new Client($from, $to, 'consultar_exhorto');
+        // se envuelve la consulta externa en try/catch para que, si el servicio remoto
+        // se ejecuta el extend con los datos  del exhorto.
+        try {
+            $client = new Client($from, $to, 'consultar_exhorto');
 
-        $response = $client->get($folioSeguimiento);
+            return $client->get($folioSeguimiento);
+        } catch (\Throwable $e) {
+            return $this->consultarExhortoExtend($from, $to, $folioSeguimiento, $exhorto);
+        }
+    }
 
-        return $response;
+    //   extend que construye la respuesta de consulta mapeando dinámicamente los campos de cada exhorto 
+    protected function consultarExhortoExtend($from, $to, $folioSeguimiento, $exhorto = null)
+    {
+        if (!$exhorto && $folioSeguimiento) {
+            $exhorto = RegistrarExhortoModel::with(['fromEstado', 'fromService', 'toEstado', 'toService', 'archivos', 'respuestas'])
+                ->where('response.data.folioSeguimiento', $folioSeguimiento)
+                ->orWhere('request.folioSeguimiento', $folioSeguimiento)
+                ->first();
+        }
+
+        $req = is_array($exhorto?->request) ? $exhorto->request : [];
+        $resData = is_array($exhorto?->response['data'] ?? null) ? $exhorto->response['data'] : [];
+
+        $fromEstado = $exhorto?->fromEstado;
+        $toEstado = $exhorto?->toEstado;
+        $fromService = $exhorto?->fromService;
+        $toService = $exhorto?->toService;
+
+        $archivos = [];
+        if (!empty($req['archivos']) && is_array($req['archivos'])) {
+            foreach ($req['archivos'] as $archivo) {
+                $archivos[] = [
+                    'nombreArchivo' => $archivo['nombreArchivo'] ?? ($archivo['nombre'] ?? null),
+                    'tipoDocumento' => $archivo['tipoDocumento'] ?? null,
+                ];
+            }
+        } elseif ($exhorto?->archivos) {
+            foreach ($exhorto->archivos as $archivo) {
+                $archivos[] = [
+                    'nombreArchivo' => $archivo->request['nombreArchivo'] ?? ($archivo->request['nombre'] ?? null),
+                    'tipoDocumento' => $archivo->request['tipoDocumento'] ?? null,
+                ];
+            }
+        }
+
+        return [
+            'success' => true,
+            'message' => 'Consulta extendida local',
+            'data' => [
+                'exhortoOrigenId' => $req['exhortoOrigenId'] ?? ($resData['exhortoOrigenId'] ?? null),
+                'folioSeguimiento' => $folioSeguimiento ?? ($resData['folioSeguimiento'] ?? ($req['folioSeguimiento'] ?? null)),
+                'estadoDestinoId' => $req['estadoDestinoId'] ?? ($resData['estadoDestinoId'] ?? ($exhorto?->type === 'send' ? $toEstado?->id : null)),
+                'estadoDestinoNombre' => $req['estadoDestinoNombre'] ?? ($resData['estadoDestinoNombre'] ?? ($exhorto?->type === 'send' ? $toEstado?->name : null)),
+                'municipioDestinoId' => $req['municipioDestinoId'] ?? ($resData['municipioDestinoId'] ?? null),
+                'municipioDestinoNombre' => $req['municipioDestinoNombre'] ?? ($resData['municipioDestinoNombre'] ?? null),
+                'materiaClave' => $req['materiaClave'] ?? ($resData['materiaClave'] ?? null),
+                'materiaNombre' => $req['materiaNombre'] ?? ($resData['materiaNombre'] ?? null),
+                'estadoOrigenId' => $req['estadoOrigenId'] ?? ($resData['estadoOrigenId'] ?? ($exhorto?->type === 'receive' ? $fromEstado?->id : null)),
+                'estadoOrigenNombre' => $req['estadoOrigenNombre'] ?? ($resData['estadoOrigenNombre'] ?? ($exhorto?->type === 'receive' ? $fromEstado?->name : null)),
+                'municipioOrigenId' => $req['municipioOrigenId'] ?? ($resData['municipioOrigenId'] ?? null),
+                'municipioOrigenNombre' => $req['municipioOrigenNombre'] ?? ($resData['municipioOrigenNombre'] ?? null),
+                'juzgadoOrigenId' => $req['juzgadoOrigenId'] ?? ($resData['juzgadoOrigenId'] ?? null),
+                'juzgadoOrigenNombre' => $req['juzgadoOrigenNombre'] ?? ($resData['juzgadoOrigenNombre'] ?? null),
+                'numeroExpedienteOrigen' => $req['numeroExpedienteOrigen'] ?? ($resData['numeroExpedienteOrigen'] ?? null),
+                'numeroOficioOrigen' => $req['numeroOficioOrigen'] ?? ($resData['numeroOficioOrigen'] ?? null),
+                'tipoJuicioAsuntoDelitos' => $req['tipoJuicioAsuntoDelitos'] ?? ($resData['tipoJuicioAsuntoDelitos'] ?? null),
+                'juezExhortante' => $req['juezExhortante'] ?? ($resData['juezExhortante'] ?? null),
+                'partes' => $req['partes'] ?? ($resData['partes'] ?? []),
+                'promoventes' => $req['promoventes'] ?? ($resData['promoventes'] ?? []),
+                'fojas' => $req['fojas'] ?? ($resData['fojas'] ?? null),
+                'diasResponder' => $req['diasResponder'] ?? ($resData['diasResponder'] ?? null),
+                'tipoDiligenciacionNombre' => $req['tipoDiligenciacionNombre'] ?? ($resData['tipoDiligenciacionNombre'] ?? null),
+                'fechaOrigen' => $req['fechaOrigen'] ?? ($resData['fechaOrigen'] ?? null),
+                'observaciones' => $req['observaciones'] ?? ($resData['observaciones'] ?? null),
+                'archivos' => $archivos,
+                'fechaHoraRecepcion' => $req['fechaHoraRecepcion'] ?? ($resData['fechaHoraRecepcion'] ?? (string) ($exhorto?->created_at ?? '')),
+                'municipioTurnadoId' => $req['municipioTurnadoId'] ?? ($resData['municipioTurnadoId'] ?? null),
+                'municipioTurnadoNombre' => $req['municipioTurnadoNombre'] ?? ($resData['municipioTurnadoNombre'] ?? null),
+                'areaTurnadoId' => $req['areaTurnadoId'] ?? ($resData['areaTurnadoId'] ?? ($exhorto?->type === 'receive' ? $toService?->id : $fromService?->id)),
+                'areaTurnadoNombre' => $req['areaTurnadoNombre'] ?? ($resData['areaTurnadoNombre'] ?? ($exhorto?->type === 'receive' ? $toService?->name : $fromService?->name)),
+                'numeroExhorto' => $req['numeroExhorto'] ?? ($resData['numeroExhorto'] ?? null),
+                'urlInfo' => $req['urlInfo'] ?? ($resData['urlInfo'] ?? null),
+            ],
+        ];
     }
 
     public function updateExhorto($previousExhorto)
