@@ -59,7 +59,7 @@ class PromocionExhortoRequest extends FormRequest
      *
      * @param \Illuminate\Contracts\Validation\Validator $validator
      * @throws \Illuminate\Http\Exceptions\HttpResponseException
-     * 
+     *
      * @return void
      */
     protected function failedValidation(Validator $validator)

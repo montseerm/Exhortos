@@ -1,19 +1,50 @@
 services:
-    web:
-        build:
-            context: .
-            dockerfile: deploy/docker/Dockerfile
-        container_name: app
-        ports:
-            - "8080:8080"
-        volumes:
-            - .:/var/www/html
-        environment:
-            APACHE_DOCUMENT_ROOT: /var/www/html/public
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    container_name: app
+    ports:
+      - "8081:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/var/www/html
+    environment:
+      APACHE_DOCUMENT_ROOT: /var/www/html/public
+    depends_on:
+      - mongodb
+      - mysql
+    networks:
+      - exhortos-net
 
-        networks:
-            - exhortos-net
+  mongodb:
+    image: mongo:7
+    container_name: mongo_exhortos
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_exhortos_data:/data/db
+    networks:
+      - exhortos-net
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_exhortos
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: exhortos
+    volumes:
+      - mysql_exhortos_data:/var/lib/mysql
+    networks:
+      - exhortos-net
+
+volumes:
+  mongo_exhortos_data:
+  mysql_exhortos_data:
 
 networks:
-    exhortos-net:
-        driver: bridge
+  exhortos-net:
+    driver: bridge

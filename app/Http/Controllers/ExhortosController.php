@@ -25,13 +25,12 @@ class ExhortosController
             'fromService',
             'toEstado',
             'toService',
-            'archivos:id,registrar_exhorto_model_id,request,response,created_at', 
-            'respuestas'
+            'archivos:id,registrar_exhorto_model_id,request,response,created_at',
+            'respuestas',
+            'promociones',
         ])->findOrFail($id);
 
-        $dataExhortoEntidad = $this->showExhortoByFolioSeguimiento($exhorto);
-
-        return view('exhortos.show', compact('exhorto', 'dataExhortoEntidad'));
+        return view('exhortos.show', compact('exhorto'));
     }
 
     private function showExhortoByFolioSeguimiento($exhorto)
@@ -44,18 +43,16 @@ class ExhortosController
             return null;
         }
 
-        //  $exhorto pasa a consultarExhorto para que el fallback local utilice los datos específicos del exhorto
-        
         if ($exhorto->type === 'send') {
             $fromServicio = $exhorto->fromService;
             $toEstado = $exhorto->toEstado;
 
-            $data = $consultar->consultarExhorto($fromServicio, $toEstado, $folioSeguimiento, $exhorto);
-        } else if ($exhorto->type === 'receive') {
+            $data = $consultar->consultarExhorto($fromServicio, $toEstado, $folioSeguimiento);
+        } elseif ($exhorto->type === 'receive') {
             $fromEstado = $exhorto->fromEstado;
             $toServicio = $exhorto->toService;
 
-            $data = $consultar->consultarExhorto($fromEstado, $toServicio, $folioSeguimiento, $exhorto);
+            $data = $consultar->consultarExhorto($fromEstado, $toServicio, $folioSeguimiento);
         }
 
         if (($data['success'] ?? false) && isset($data['data'])) {
@@ -79,7 +76,8 @@ class ExhortosController
                 'toEstado',
                 'toService',
                 'archivos',
-                'respuestas'
+                'respuestas',
+                'promociones',
             ]
         );
 

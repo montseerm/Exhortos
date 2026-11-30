@@ -134,8 +134,8 @@ return [
 
         'mongodb' => [
             'driver' => 'mongodb',
-            'dsn' => env('DB_MONGO_URL'),
-            'database' => env('DB_MONGO_DATABASE'),
+            'dsn' => env('MONGODB_URI', env('MONGODB_DSN', env('DB_URI', env('DB_MONGO_URL')))),
+            'database' => env('MONGODB_DATABASE', env('DB_MONGO_DATABASE', 'ExhortosConaDB')),
         ],
     ],
 

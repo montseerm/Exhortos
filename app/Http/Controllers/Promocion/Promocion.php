@@ -10,8 +10,7 @@ use App\Http\Controllers\Tools\Archivo;
 
 class Promocion
 {
-
-    public function promocionExhorto($type, $from, $to, $previousExhorto,  $request)
+    public function promocionExhorto($type, $from, $to, $previousExhorto, $request)
     {
         $client = new Client($from, $to, 'promocion_exhorto');
 
