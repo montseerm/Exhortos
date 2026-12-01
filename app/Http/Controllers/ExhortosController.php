@@ -27,7 +27,7 @@ class ExhortosController
             'toService',
             'archivos:id,registrar_exhorto_model_id,request,response,created_at',
             'respuestas',
-            'promociones',
+            'promociones.archivos',
         ])->findOrFail($id);
 
         return view('exhortos.show', compact('exhorto'));
@@ -77,7 +77,7 @@ class ExhortosController
                 'toService',
                 'archivos',
                 'respuestas',
-                'promociones',
+                'promociones.archivos',
             ]
         );
 
